@@ -1,0 +1,78 @@
+import 'exercise_mode.dart';
+import 'exercise_settings.dart';
+
+class WorkoutRun {
+  const WorkoutRun({
+    required this.id,
+    required this.modeId,
+    required this.durationMs,
+    required this.totalQuestions,
+    required this.solvedCount,
+    required this.mistakes,
+    required this.difficulty,
+    required this.wrongBehavior,
+    required this.completedAt,
+    this.isTimeAttack = false,
+  });
+
+  final String id;
+  final ExerciseModeId modeId;
+  final int durationMs;
+  final int totalQuestions;
+  final int solvedCount;
+  final int mistakes;
+  final DifficultyLevel difficulty;
+  final WrongAnswerBehavior wrongBehavior;
+  final DateTime completedAt;
+  final bool isTimeAttack;
+
+  double get accuracy {
+    final attempts = solvedCount + mistakes;
+    if (attempts == 0) return 1.0;
+    return (solvedCount / attempts).clamp(0.0, 1.0);
+  }
+
+  double get msPerQuestion {
+    if (solvedCount == 0) return durationMs.toDouble();
+    return durationMs / solvedCount;
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'modeId': modeId.name,
+    'durationMs': durationMs,
+    'totalQuestions': totalQuestions,
+    'solvedCount': solvedCount,
+    'mistakes': mistakes,
+    'difficulty': difficulty.name,
+    'wrongBehavior': wrongBehavior.name,
+    'completedAt': completedAt.toIso8601String(),
+    'isTimeAttack': isTimeAttack,
+  };
+
+  factory WorkoutRun.fromJson(Map<String, dynamic> json) {
+    return WorkoutRun(
+      id: json['id'] as String? ?? '',
+      modeId: ExerciseModeId.values.firstWhere(
+        (m) => m.name == json['modeId'],
+        orElse: () => ExerciseModeId.addition,
+      ),
+      durationMs: (json['durationMs'] as num?)?.toInt() ?? 0,
+      totalQuestions: (json['totalQuestions'] as num?)?.toInt() ?? 10,
+      solvedCount: (json['solvedCount'] as num?)?.toInt() ?? 10,
+      mistakes: (json['mistakes'] as num?)?.toInt() ?? 0,
+      difficulty: DifficultyLevel.values.firstWhere(
+        (d) => d.name == json['difficulty'],
+        orElse: () => DifficultyLevel.medium,
+      ),
+      wrongBehavior: WrongAnswerBehavior.values.firstWhere(
+        (b) => b.name == json['wrongBehavior'],
+        orElse: () => WrongAnswerBehavior.retry,
+      ),
+      completedAt:
+          DateTime.tryParse(json['completedAt'] as String? ?? '') ??
+          DateTime.now(),
+      isTimeAttack: json['isTimeAttack'] as bool? ?? false,
+    );
+  }
+}
