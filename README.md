@@ -1,6 +1,11 @@
 # Math Sprint (سباق الحساب)
 
-تطبيق أندرويد مفتوح المصدر للتدريب على الحساب الذهني السريع (بدون إعلانات ومع فتح جميع المزايا المتقدمة).
+تطبيق أندرويد للتدريب على الحساب الذهني السريع (بدون إعلانات ومع فتح جميع المزايا المتقدمة).
+
+## تحميل التطبيق مباشرة على الهاتف (APK)
+- **[MathSprint-mobile-arm64-v8a.apk](https://github.com/jaafarexe/math-sprint/raw/main/releases/MathSprint-mobile-arm64-v8a.apk)** (17.6 MB — النسخة الموصى بها لمعظم هواتف أندرويد الحديثة)
+- **[MathSprint-mobile-armeabi-v7a.apk](https://github.com/jaafarexe/math-sprint/raw/main/releases/MathSprint-mobile-armeabi-v7a.apk)** (15.5 MB — للهواتف الأقدم 32-bit)
+- **[MathSprint-universal.apk](https://github.com/jaafarexe/math-sprint/raw/main/releases/MathSprint-universal.apk)** (50.4 MB — النسخة الشاملة لجميع المعالجات)
 
 ## المزايا الرئيسية
 - **التدريب اليومي**: جلسة يومية متدرجة من 12 سؤالاً مع متتبع سلسلة الأيام (`Streak`).
