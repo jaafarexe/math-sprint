@@ -4,6 +4,7 @@ import 'package:math_sprint/domain/models/exercise_mode.dart';
 import 'package:math_sprint/ui/core/theme/app_theme.dart';
 import 'package:math_sprint/ui/core/widgets/glass_icon_button.dart';
 import 'package:math_sprint/ui/core/widgets/mode_tile.dart';
+import 'package:math_sprint/ui/features/analytics/views/adaptive_analytics_screen.dart';
 import 'package:math_sprint/ui/features/exercise/views/arena_screen.dart';
 import 'package:math_sprint/ui/features/exercise/views/custom_mode_sheet.dart';
 import 'package:math_sprint/ui/features/exercise/views/exercise_detail_screen.dart';
@@ -11,6 +12,7 @@ import 'package:math_sprint/ui/features/exercise/views/multiplication_tables_scr
 import 'package:math_sprint/ui/features/exercise/views/overall_stats_screen.dart';
 import 'package:math_sprint/ui/features/home/view_models/home_view_model.dart';
 import 'package:math_sprint/ui/features/home/views/category_all_screen.dart';
+import 'package:math_sprint/ui/features/plan/views/training_plan_screen.dart';
 import 'package:math_sprint/ui/features/settings/views/settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -104,33 +106,82 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
 
-                    // Daily Workout Hero Card matching Screenshot 4
-                    _DailyWorkoutCard(
-                      title: s.dailyWorkout,
-                      subtitle: s.dailyWorkoutSubtitle,
-                      startLabel: s.start,
-                      streak: viewModel.appSettings.dailyStreak,
-                      weekdayLabels: s.weekdayShortLabels,
-                      weekCompleted: weekStatus,
-                      todayIndex: todayWeekdayIdx,
-                      onCardTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => ExerciseDetailScreen(
-                            modeId: ExerciseModeId.daily,
-                            homeViewModel: viewModel,
+                    // Daily 30-Day Adaptive Workout Hero Card
+                    Builder(
+                      builder: (_) {
+                        final planDay = viewModel.currentPlanDaySpec;
+                        final targetSec =
+                            (planDay.targetAvgMs *
+                                    viewModel
+                                        .appSettings
+                                        .latencyStrictness
+                                        .multiplier /
+                                    1000.0)
+                                .toStringAsFixed(1);
+                        final subtitleText = s.isArabic
+                            ? 'اليوم ${planDay.dayNumber}/30 · ${planDay.questionCount} سؤال · هدف $targetSecث · Elo ${viewModel.adaptiveProfile.globalElo}'
+                            : 'Day ${planDay.dayNumber}/30 · ${planDay.questionCount} Q · ≤${targetSec}s · Elo ${viewModel.adaptiveProfile.globalElo}';
+                        return _DailyWorkoutCard(
+                          title: s.dailyWorkout,
+                          subtitle: subtitleText,
+                          startLabel: s.start,
+                          streak: viewModel.appSettings.dailyStreak,
+                          weekdayLabels: s.weekdayShortLabels,
+                          weekCompleted: weekStatus,
+                          todayIndex: todayWeekdayIdx,
+                          onCardTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  TrainingPlanScreen(homeViewModel: viewModel),
+                            ),
                           ),
-                        ),
-                      ),
-                      onStartTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => ArenaScreen(
-                            modeId: ExerciseModeId.daily,
-                            homeViewModel: viewModel,
+                          onStartTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => ArenaScreen(
+                                modeId: ExerciseModeId.dailyPlan,
+                                homeViewModel: viewModel,
+                                planDaySpec: planDay,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
+                        );
+                      },
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 12),
+
+                    // Quick Smart Analytics & 30-Day Plan Action Row
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _QuickPillBanner(
+                            icon: Icons.calendar_month_rounded,
+                            label: s.plan30Title,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => TrainingPlanScreen(
+                                  homeViewModel: viewModel,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _QuickPillBanner(
+                            icon: Icons.psychology_rounded,
+                            label: s.isArabic ? 'التحليل الذكي' : 'Analytics',
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => AdaptiveAnalyticsScreen(
+                                  homeViewModel: viewModel,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
 
                     // Basics
                     _CategoryHeader(
@@ -228,6 +279,7 @@ class HomeScreen extends StatelessWidget {
                           ExerciseCategory.gameModes,
                         ),
                         ExerciseCatalog.metaFor(ExerciseModeId.timeAttack),
+                        ExerciseCatalog.metaFor(ExerciseModeId.hybridSprint),
                       ],
                       viewModel: viewModel,
                       onModeTap: (m) => _openMode(context, m),
@@ -753,6 +805,59 @@ class _CompactTileRow extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _QuickPillBanner extends StatelessWidget {
+  const _QuickPillBanner({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Material(
+      color: p.cardBg,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: p.cardBorder),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 19, color: p.accent),
+              const SizedBox(width: 7),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: p.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

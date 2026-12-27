@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:math_sprint/data/repositories/workout_repository.dart';
+import 'package:math_sprint/data/services/adaptive_training_engine.dart';
 import 'package:math_sprint/data/services/native_feedback_service.dart';
 import 'package:math_sprint/domain/models/app_settings.dart';
 import 'package:math_sprint/domain/models/exercise_mode.dart';
 import 'package:math_sprint/domain/models/exercise_settings.dart';
+import 'package:math_sprint/domain/models/skill_node.dart';
+import 'package:math_sprint/domain/models/training_plan.dart';
 import 'package:math_sprint/domain/models/workout_run.dart';
 import 'package:math_sprint/ui/core/l10n/app_strings.dart';
 
@@ -16,6 +19,7 @@ class HomeViewModel extends ChangeNotifier {
 
   final WorkoutRepository _repository;
   final NativeFeedbackService _feedback;
+  final AdaptiveTrainingEngine adaptiveEngine = AdaptiveTrainingEngine();
 
   bool _isLoaded = false;
   bool get isLoaded => _isLoaded;
@@ -30,13 +34,20 @@ class HomeViewModel extends ChangeNotifier {
   List<WorkoutRun> _runs = const [];
   List<WorkoutRun> get runs => _runs;
 
+  AdaptiveProfile _adaptiveProfile = const AdaptiveProfile();
+  AdaptiveProfile get adaptiveProfile => _adaptiveProfile;
+
   AppStrings get strings => AppStrings(_appSettings.locale);
+
+  TrainingDaySpec get currentPlanDaySpec =>
+      TrainingPlanCatalog.day(_adaptiveProfile.currentPlanDay);
 
   Future<void> initialize() async {
     _appSettings = await _repository.loadAppSettings();
     _exerciseSettingsMap = await _repository.loadAllExerciseSettings();
     _customConfig = await _repository.loadCustomConfig();
     _runs = await _repository.loadAllRuns();
+    _adaptiveProfile = await _repository.loadAdaptiveProfile();
     _isLoaded = true;
     notifyListeners();
   }
@@ -69,6 +80,12 @@ class HomeViewModel extends ChangeNotifier {
     await _repository.saveAppSettings(updated);
   }
 
+  Future<void> saveAdaptiveProfile(AdaptiveProfile profile) async {
+    _adaptiveProfile = profile;
+    notifyListeners();
+    await _repository.saveAdaptiveProfile(profile);
+  }
+
   Future<void> setSoundsEnabled(bool enabled) async {
     await updateAppSettings(_appSettings.copyWith(soundsEnabled: enabled));
   }
@@ -83,6 +100,12 @@ class HomeViewModel extends ChangeNotifier {
 
   Future<void> setKeypadLayout(KeypadLayout layout) async {
     await updateAppSettings(_appSettings.copyWith(keypadLayout: layout));
+  }
+
+  Future<void> setLatencyStrictness(LatencyStrictness strictness) async {
+    await updateAppSettings(
+      _appSettings.copyWith(latencyStrictness: strictness),
+    );
   }
 
   Future<void> setTheme(AppThemeId themeId) async {
@@ -144,7 +167,8 @@ class HomeViewModel extends ChangeNotifier {
     );
     _runs = await _repository.addRun(run);
 
-    if (run.modeId == ExerciseModeId.daily) {
+    if (run.modeId == ExerciseModeId.daily ||
+        run.modeId == ExerciseModeId.dailyPlan) {
       await _recordDailyCompletion(run.completedAt);
     } else {
       notifyListeners();
@@ -170,7 +194,6 @@ class HomeViewModel extends ChangeNotifier {
         newStreak = 1;
       }
       existing.add(todayStr);
-      // Keep last 60 days
       final trimmed = existing.length > 60
           ? existing.sublist(existing.length - 60)
           : existing;
@@ -188,6 +211,7 @@ class HomeViewModel extends ChangeNotifier {
   Future<void> clearAllStats() async {
     await _repository.clearAllStats();
     _runs = const [];
+    _adaptiveProfile = const AdaptiveProfile();
     await updateAppSettings(
       _appSettings.copyWith(
         dailyStreak: 0,
@@ -252,7 +276,6 @@ class HomeViewModel extends ChangeNotifier {
 
   List<bool> currentWeekCompletionStatus([DateTime? now]) {
     final ref = now ?? DateTime.now();
-    // Monday = 1 .. Sunday = 7
     final monday = ref.subtract(Duration(days: ref.weekday - 1));
     final set = _appSettings.completedDailyDates.toSet();
     return List<bool>.generate(7, (i) {

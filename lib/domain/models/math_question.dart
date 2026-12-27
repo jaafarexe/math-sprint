@@ -1,3 +1,5 @@
+import 'package:math_sprint/domain/models/skill_node.dart';
+
 enum AnswerInputType { integer, decimal, fraction }
 
 class MathQuestion {
@@ -9,6 +11,12 @@ class MathQuestion {
     this.secondaryLabel,
     this.suffixSymbol,
     this.memorySteps,
+    this.skillNodeId,
+    this.complexityElo = 1000,
+    this.targetLatencyMs = 2000,
+    this.phase,
+    this.itemKey,
+    this.isRetry = false,
   });
 
   final String prompt;
@@ -18,6 +26,36 @@ class MathQuestion {
   final String? secondaryLabel;
   final String? suffixSymbol;
   final List<String>? memorySteps;
+
+  /// v2.0 Adaptive engine metadata
+  final SkillNodeId? skillNodeId;
+  final int complexityElo;
+  final int targetLatencyMs;
+  final SessionPhase? phase;
+  final String? itemKey;
+  final bool isRetry;
+
+  MathQuestion copyWith({
+    SessionPhase? phase,
+    bool? isRetry,
+    int? targetLatencyMs,
+  }) {
+    return MathQuestion(
+      prompt: prompt,
+      answer: answer,
+      inputType: inputType,
+      acceptedAnswers: acceptedAnswers,
+      secondaryLabel: secondaryLabel,
+      suffixSymbol: suffixSymbol,
+      memorySteps: memorySteps,
+      skillNodeId: skillNodeId,
+      complexityElo: complexityElo,
+      targetLatencyMs: targetLatencyMs ?? this.targetLatencyMs,
+      phase: phase ?? this.phase,
+      itemKey: itemKey,
+      isRetry: isRetry ?? this.isRetry,
+    );
+  }
 
   bool isExactMatch(String input) {
     final normalized = input.trim();
@@ -34,7 +72,6 @@ class MathQuestion {
     if (isExactMatch(trimmed)) return true;
 
     if (inputType == AnswerInputType.fraction) {
-      // Wait until the user entered a slash and at least as many chars as the answer.
       return trimmed.contains('/') &&
           !trimmed.endsWith('/') &&
           trimmed.length >= answer.length;
@@ -46,9 +83,6 @@ class MathQuestion {
       return trimmed.length >= answer.length;
     }
 
-    // Integer: wait until typed length reaches expected answer length
-    // unless the first character isn't even a prefix when auto-checking isn't desired;
-    // waiting for exact length gives natural speed without premature false-errors!
     return trimmed.length >= answer.length;
   }
 }

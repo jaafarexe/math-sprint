@@ -6,6 +6,8 @@ import 'package:math_sprint/data/services/native_feedback_service.dart';
 import 'package:math_sprint/domain/models/exercise_mode.dart';
 import 'package:math_sprint/domain/models/exercise_settings.dart';
 import 'package:math_sprint/domain/models/math_question.dart';
+import 'package:math_sprint/domain/models/skill_node.dart';
+import 'package:math_sprint/domain/models/training_plan.dart';
 import 'package:math_sprint/ui/core/l10n/app_strings.dart';
 import 'package:math_sprint/ui/core/theme/app_theme.dart';
 import 'package:math_sprint/ui/core/widgets/glass_icon_button.dart';
@@ -23,6 +25,8 @@ class ArenaScreen extends StatefulWidget {
     this.tableMin,
     this.tableMax,
     this.tableMaxFactor = 12,
+    this.planDaySpec,
+    this.focusNodeId,
   });
 
   final ExerciseModeId modeId;
@@ -32,6 +36,8 @@ class ArenaScreen extends StatefulWidget {
   final int? tableMin;
   final int? tableMax;
   final int tableMaxFactor;
+  final TrainingDaySpec? planDaySpec;
+  final SkillNodeId? focusNodeId;
 
   @override
   State<ArenaScreen> createState() => _ArenaScreenState();
@@ -57,6 +63,8 @@ class _ArenaScreenState extends State<ArenaScreen> {
       tableMin: widget.tableMin,
       tableMax: widget.tableMax,
       tableMaxFactor: widget.tableMaxFactor,
+      planDaySpec: widget.planDaySpec,
+      focusNodeId: widget.focusNodeId,
     )..start();
   }
 
@@ -319,6 +327,97 @@ class _QuestionDisplay extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
+        if (question.phase != null ||
+            question.isRetry ||
+            arena.isAdaptiveSession)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                if (question.phase != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: switch (question.phase!) {
+                        SessionPhase.warmUp => p.fasterGreen.withValues(
+                          alpha: 0.14,
+                        ),
+                        SessionPhase.targeted => p.accentSoft,
+                        SessionPhase.overload => p.gold.withValues(alpha: 0.22),
+                      },
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(
+                      strings.phaseLabel(question.phase!),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: switch (question.phase!) {
+                          SessionPhase.warmUp => p.fasterGreen,
+                          SessionPhase.targeted => p.accent,
+                          SessionPhase.overload =>
+                            p.isDark ? p.gold : const Color(0xFF8C6200),
+                        },
+                      ),
+                    ),
+                  ),
+                if (question.isRetry)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: p.slowerRed.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(
+                      strings.retryBadge,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: p.slowerRed,
+                      ),
+                    ),
+                  ),
+                if (arena.isAdaptiveSession)
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: p.cardBg,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: p.cardBorder),
+                      ),
+                      child: Text(
+                        arena.lastEloDelta == 0
+                            ? 'Elo ${arena.liveElo}'
+                            : 'Elo ${arena.liveElo} (${arena.lastEloDelta > 0 ? '+' : ''}${arena.lastEloDelta})',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          color: arena.lastEloDelta > 0
+                              ? p.fasterGreen
+                              : arena.lastEloDelta < 0
+                              ? p.slowerRed
+                              : p.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         if (isMemory) ...[
           _MemoryPromptView(
             steps: question.memorySteps!,
@@ -540,6 +639,11 @@ class _ResultsView extends StatelessWidget {
     final avgSec = run == null || run.solvedCount == 0
         ? '0.00s'
         : '${(run.msPerQuestion / 1000).toStringAsFixed(2)}s';
+    final eloDelta = arena.liveElo - arena.eloBefore;
+    final thinkMs = arena.sessionAvgThinkingMs;
+    final typeMs = arena.sessionAvgTypingMs;
+    final totalSplit = (thinkMs + typeMs) <= 0 ? 1 : (thinkMs + typeMs);
+    final thinkFlex = ((thinkMs / totalSplit) * 100).round().clamp(10, 90);
 
     return Scaffold(
       backgroundColor: p.scaffoldBg,
@@ -547,48 +651,77 @@ class _ResultsView extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
-            child: Padding(
-              padding: const EdgeInsets.all(22),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Spacer(),
                   Container(
-                    padding: const EdgeInsets.all(26),
+                    padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
                       color: p.heroBg,
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(26),
                     ),
                     child: Column(
                       children: [
                         Container(
-                          width: 68,
-                          height: 68,
+                          width: 62,
+                          height: 62,
                           decoration: BoxDecoration(
                             color: p.heroSubtleBg,
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
-                            arena.isNewPersonalBest
+                            arena.passedDayTarget || arena.isNewPersonalBest
                                 ? Icons.emoji_events_rounded
                                 : Icons.check_circle_rounded,
-                            color: arena.isNewPersonalBest ? p.gold : p.onHero,
-                            size: 38,
+                            color:
+                                arena.passedDayTarget || arena.isNewPersonalBest
+                                ? p.gold
+                                : p.onHero,
+                            size: 34,
                           ),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 12),
                         Text(
                           arena.isTimeAttack
                               ? strings.timeAttackComplete
                               : strings.workoutComplete,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 22,
+                            fontSize: 21,
                             fontWeight: FontWeight.w800,
                             color: p.onHero,
                           ),
                         ),
-                        if (arena.isNewPersonalBest && !arena.isTimeAttack) ...[
+                        if (run?.planDayNumber != null) ...[
+                          const SizedBox(height: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: arena.passedDayTarget
+                                  ? p.gold
+                                  : p.heroSubtleBg,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              arena.passedDayTarget
+                                  ? strings.passedDayBadge
+                                  : strings.completedDayBadge,
+                              style: TextStyle(
+                                color: arena.passedDayTarget
+                                    ? const Color(0xFF14232E)
+                                    : p.onHero,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ] else if (arena.isNewPersonalBest &&
+                            !arena.isTimeAttack) ...[
                           const SizedBox(height: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -609,7 +742,7 @@ class _ResultsView extends StatelessWidget {
                             ),
                           ),
                         ],
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 14),
                         Directionality(
                           textDirection: TextDirection.ltr,
                           child: Text(
@@ -617,7 +750,7 @@ class _ResultsView extends StatelessWidget {
                                 ? '${arena.solvedCount}'
                                 : strings.formatDuration(arena.elapsedMs),
                             style: TextStyle(
-                              fontSize: 42,
+                              fontSize: 40,
                               fontWeight: FontWeight.w800,
                               color: p.onHero,
                               fontFeatures: const [
@@ -626,10 +759,34 @@ class _ResultsView extends StatelessWidget {
                             ),
                           ),
                         ),
+                        const SizedBox(height: 8),
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: p.heroSubtleBg,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Text(
+                              'Elo ${arena.eloBefore} → ${arena.liveElo} (${eloDelta >= 0 ? '+' : ''}$eloDelta)',
+                              style: TextStyle(
+                                color: eloDelta >= 0
+                                    ? const Color(0xFF6EE7B7)
+                                    : const Color(0xFFFCA5A5),
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 14),
                   Row(
                     children: [
                       Expanded(
@@ -638,7 +795,7 @@ class _ResultsView extends StatelessWidget {
                           value: avgSec,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: _ResultStatCard(
                           label: strings.accuracy,
@@ -647,7 +804,7 @@ class _ResultsView extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
@@ -656,7 +813,7 @@ class _ResultsView extends StatelessWidget {
                           value: '${arena.solvedCount}',
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: _ResultStatCard(
                           label: strings.mistakes,
@@ -665,12 +822,79 @@ class _ResultsView extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const Spacer(),
+                  if (thinkMs > 0 || typeMs > 0) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(15),
+                      decoration: BoxDecoration(
+                        color: p.cardBg,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: p.cardBorder),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            strings.bottleneckTitle,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                              color: p.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                '${strings.thinkingTimeLabel}: ${thinkMs}ms',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: p.accent,
+                                ),
+                              ),
+                              Text(
+                                '${strings.typingTimeLabel}: ${typeMs}ms',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: p.isDark
+                                      ? p.gold
+                                      : const Color(0xFFB58000),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(7),
+                            child: SizedBox(
+                              height: 12,
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    flex: thinkFlex,
+                                    child: Container(color: p.accent),
+                                  ),
+                                  Expanded(
+                                    flex: 100 - thinkFlex,
+                                    child: Container(color: p.gold),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 18),
                   FilledButton(
                     style: FilledButton.styleFrom(
                       backgroundColor: p.accent,
                       foregroundColor: p.onAccent,
-                      minimumSize: const Size.fromHeight(54),
+                      minimumSize: const Size.fromHeight(52),
                       shape: const StadiumBorder(),
                     ),
                     onPressed: onPlayAgain,
@@ -688,7 +912,7 @@ class _ResultsView extends StatelessWidget {
                       foregroundColor: p.accent,
                       side: BorderSide(color: p.cardBorder, width: 1.5),
                       backgroundColor: p.cardBg,
-                      minimumSize: const Size.fromHeight(52),
+                      minimumSize: const Size.fromHeight(50),
                       shape: const StadiumBorder(),
                     ),
                     onPressed: onClose,

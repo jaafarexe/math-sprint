@@ -1,6 +1,7 @@
-import '../../../domain/models/app_settings.dart';
-import '../../../domain/models/exercise_mode.dart';
-import '../../../domain/models/exercise_settings.dart';
+import 'package:math_sprint/domain/models/app_settings.dart';
+import 'package:math_sprint/domain/models/exercise_mode.dart';
+import 'package:math_sprint/domain/models/exercise_settings.dart';
+import 'package:math_sprint/domain/models/skill_node.dart';
 
 class AppStrings {
   const AppStrings(this.locale);
@@ -49,6 +50,7 @@ class AppStrings {
   String modeTitle(ExerciseModeId id) {
     return switch (id) {
       ExerciseModeId.daily => dailyWorkout,
+      ExerciseModeId.dailyPlan => isArabic ? 'خطة 30 يوماً' : '30-Day Plan',
       ExerciseModeId.addition => isArabic ? 'الجمع' : 'Addition',
       ExerciseModeId.subtraction => isArabic ? 'الطرح' : 'Subtraction',
       ExerciseModeId.multiply => isArabic ? 'الضرب' : 'Multiply',
@@ -68,6 +70,7 @@ class AppStrings {
       ExerciseModeId.custom => isArabic ? 'مخصص' : 'Custom',
       ExerciseModeId.memory => isArabic ? 'الذاكرة' : 'Memory',
       ExerciseModeId.timeAttack => isArabic ? 'سباق الزمن' : 'Time Attack',
+      ExerciseModeId.hybridSprint => isArabic ? 'تحدي الهجين' : 'Hybrid Sprint',
     };
   }
 
@@ -75,8 +78,12 @@ class AppStrings {
     return switch (id) {
       ExerciseModeId.daily =>
         isArabic
-            ? 'تحدٍّ يومي متدرج يجمع أهم العمليات لرفع سرعتك الذهنية.'
-            : 'A progressive daily mix across all operations.',
+            ? 'جلسة ذكية من 3 مراحل تتكيف تلقائياً مع نقاط ضعفك وتقييمك.'
+            : 'Smart 3-phase session adapting to your weak nodes & Elo.',
+      ExerciseModeId.dailyPlan =>
+        isArabic
+            ? 'خطة يومية محددة لـ 30 يوماً بسرعة مستهدفة للوصول للاحتراف.'
+            : 'Structured 30-day roadmap with daily speed & accuracy goals.',
       ExerciseModeId.addition =>
         isArabic
             ? 'تدريب سريع على الجمع الذهني بدقة عالية.'
@@ -149,6 +156,10 @@ class AppStrings {
         isArabic
             ? 'أجب عن أكبر عدد ممكن من المسائل قبل نفاد الوقت!'
             : 'Solve as many problems as possible before time runs out!',
+      ExerciseModeId.hybridSprint =>
+        isArabic
+            ? 'مسائل مركبة (جذر + ضرب، أس − قسمة) لرفع الحمل الذهني.'
+            : 'Multi-step chains like √144 + 8 × 7 to break speed plateaus.',
     };
   }
 
@@ -343,5 +354,111 @@ class AppStrings {
         ? arMonths[date.month - 1]
         : enMonths[date.month - 1];
     return isArabic ? '${date.day} $monthName' : '$monthName ${date.day}';
+  }
+
+  // ────────── v2.0 Adaptive Engine & 30-Day Mastery Plan ──────────
+  String get plan30Title =>
+      isArabic ? 'خطة الاحتراف (30 يوماً)' : '30-Day Mastery Plan';
+  String get smartAnalyticsTitle =>
+      isArabic ? 'التحليل الذكي والمهارات' : 'Smart Analytics & Skills';
+  String get bottleneckTitle =>
+      isArabic ? 'تحليل عنق الزجاجة' : 'Bottleneck Analyzer';
+  String get thinkingTimeLabel => isArabic ? 'وقت التفكير' : 'Thinking';
+  String get typingTimeLabel => isArabic ? 'وقت الإدخال' : 'Typing';
+  String get interKeyLabel => isArabic ? 'بين الضغطات' : 'Per key';
+  String get skillMatrixTitle =>
+      isArabic ? 'مصفوفة المهارات الدقيقة' : 'Skill Matrix';
+  String get itemMatrixTitle =>
+      isArabic ? 'مصفوفة الجذور والأسس الفردية' : 'Power & Root Item Matrix';
+  String get masteredBadge => isArabic ? 'متقن (14 يوم)' : 'Mastered (14d)';
+  String get weakFocusBadge => isArabic ? 'نقطة تركيز' : 'Needs Focus';
+  String get learningBadge => isArabic ? 'قيد التدريب' : 'Learning';
+  String get focusDrillCta => isArabic ? 'تدريب مركز' : 'Focus Drill';
+  String get retryBadge => isArabic ? 'إعادة للتثبيت' : 'SRS Retry';
+  String get targetSpeedLabel => isArabic ? 'السرعة المستهدفة' : 'Target Speed';
+  String get targetAccuracyLabel =>
+      isArabic ? 'الدقة المستهدفة' : 'Target Accuracy';
+  String get passedDayBadge =>
+      isArabic ? 'حققت هدف اليوم!' : 'Daily Target Passed!';
+  String get completedDayBadge => isArabic
+      ? 'اكتمل التدريب (حاول كسر الهدف)'
+      : 'Completed (Retry for star)';
+  String get strictnessTitle =>
+      isArabic ? 'صرامة الزمن المستهدف' : 'Target Speed Strictness';
+
+  String strictnessLabel(LatencyStrictness s) {
+    return switch (s) {
+      LatencyStrictness.relaxed => isArabic ? 'مرن (1.2×)' : 'Relaxed (1.2×)',
+      LatencyStrictness.standard =>
+        isArabic ? 'قياسي (1.0×)' : 'Standard (1.0×)',
+      LatencyStrictness.strict => isArabic ? 'صارم (0.85×)' : 'Strict (0.85×)',
+    };
+  }
+
+  String phaseLabel(SessionPhase phase) {
+    return switch (phase) {
+      SessionPhase.warmUp => isArabic ? 'إحماء 20%' : 'Warm-up 20%',
+      SessionPhase.targeted =>
+        isArabic ? 'نقاط الضعف 60%' : 'Weakness Zone 60%',
+      SessionPhase.overload => isArabic ? 'كسر الحواجز 20%' : 'Overload 20%',
+    };
+  }
+
+  String skillNodeLabel(SkillNodeId id) {
+    return switch (id) {
+      SkillNodeId.addSubBasic =>
+        isArabic ? 'الجمع والطرح البسيط' : 'Basic Add & Sub',
+      SkillNodeId.addSubCarry =>
+        isArabic ? 'جمع وطرح خانتين (حمل/استلاف)' : '2-Digit Carry/Borrow',
+      SkillNodeId.mulTables => isArabic ? 'جداول الضرب 2–12' : 'Tables 2–12',
+      SkillNodeId.mul1x2 =>
+        isArabic ? 'ضرب خانة × خانتين' : '1×2 Multiplication',
+      SkillNodeId.divExact => isArabic ? 'القسمة الدقيقة' : 'Exact Division',
+      SkillNodeId.squares1to15 =>
+        isArabic ? 'المربعات (2²–15²)' : 'Squares (2²–15²)',
+      SkillNodeId.squares16to30 =>
+        isArabic ? 'المربعات (16²–30²)' : 'Squares (16²–30²)',
+      SkillNodeId.cubes1to15 =>
+        isArabic ? 'المكعبات (2³–15³)' : 'Cubes (2³–15³)',
+      SkillNodeId.sqRoots => isArabic ? 'الجذور التربيعية' : 'Square Roots',
+      SkillNodeId.cubeRoots => isArabic ? 'الجذور التكعيبية' : 'Cube Roots',
+      SkillNodeId.percentages =>
+        isArabic ? 'النسب المئوية والكسور' : 'Percentages & Frac',
+      SkillNodeId.hybrid =>
+        isArabic ? 'المسائل الهجينة المركبة' : 'Hybrid Chains',
+    };
+  }
+
+  String eloLevelLabel(int elo) {
+    if (elo >= 1450) return isArabic ? 'خبير حساب ذهني' : 'Grandmaster';
+    if (elo >= 1280) return isArabic ? 'متقدم' : 'Advanced';
+    if (elo >= 1120) return isArabic ? 'متوسط متقدم' : 'Upper Intermediate';
+    if (elo >= 980) return isArabic ? 'متوسط' : 'Intermediate';
+    return isArabic ? 'مبتدئ — قيد التأسيس' : 'Foundation';
+  }
+
+  String bottleneckDiagnosis(BottleneckType type) {
+    return switch (type) {
+      BottleneckType.thinking =>
+        isArabic
+            ? 'العائق الأكبر: وقت التفكير والاستدعاء الذهني. ركّز على حفظ الجذور والمربعات وجداول 7-8-9.'
+            : 'Main bottleneck: mental recall time. Focus on visual recall & heavy digits (7, 8, 9).',
+      BottleneckType.typing =>
+        isArabic
+            ? 'العائق الأكبر: سرعة الأصابع على لوحة المفاتيح. جرّب تبديل تخطيط الكيبورد أو جلسات الإحماء.'
+            : 'Main bottleneck: keypad entry speed. Try warm-ups or calculator layout.',
+      BottleneckType.balanced =>
+        isArabic
+            ? 'توازن ممتاز بين سرعة التفكير الذهني وسرعة الكتابة!'
+            : 'Great balance between mental recall and keypad speed!',
+      BottleneckType.noData =>
+        isArabic
+            ? 'أكمل أول جلسة تدريب لتحليل سرعة التفكير مقابل سرعة الإدخال.'
+            : 'Complete a session to measure thinking vs typing latency.',
+    };
+  }
+
+  String formatSecondsCompact(num ms) {
+    return '${(ms / 1000.0).toStringAsFixed(2)}${isArabic ? 'ث' : 's'}';
   }
 }

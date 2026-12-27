@@ -229,6 +229,22 @@ class _ModeGraphic extends StatelessWidget {
           color: color,
           size: 26,
         ),
+        ExerciseModeId.dailyPlan => Text(
+          '30D',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            color: color,
+          ),
+        ),
+        ExerciseModeId.hybridSprint => Text(
+          '√+×',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: color,
+          ),
+        ),
         ExerciseModeId.custom => Icon(
           Icons.tune_rounded,
           color: color,

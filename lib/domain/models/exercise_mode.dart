@@ -10,6 +10,7 @@ enum ExerciseCategory {
 
 enum ExerciseModeId {
   daily,
+  dailyPlan,
   addition,
   subtraction,
   multiply,
@@ -28,6 +29,7 @@ enum ExerciseModeId {
   custom,
   memory,
   timeAttack,
+  hybridSprint,
 }
 
 class ExerciseModeMeta {
@@ -62,7 +64,15 @@ class ExerciseCatalog {
       symbolText: '⚡',
       isSolidAccentTile: true,
       supportsDifficultySettings: false,
-      defaultQuestionCount: 12,
+      defaultQuestionCount: 30,
+    ),
+    ExerciseModeMeta(
+      id: ExerciseModeId.dailyPlan,
+      category: ExerciseCategory.daily,
+      symbolText: '30D',
+      isSolidAccentTile: true,
+      supportsDifficultySettings: false,
+      defaultQuestionCount: 30,
     ),
     // Basics
     ExerciseModeMeta(
@@ -183,6 +193,13 @@ class ExerciseCatalog {
       symbolText: '⏱',
       isSolidAccentTile: true,
       defaultQuestionCount: 60,
+    ),
+    ExerciseModeMeta(
+      id: ExerciseModeId.hybridSprint,
+      category: ExerciseCategory.gameModes,
+      symbolText: '√+×',
+      isSolidAccentTile: true,
+      defaultQuestionCount: 20,
     ),
   ];
 

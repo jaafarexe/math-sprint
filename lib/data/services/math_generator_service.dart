@@ -1,8 +1,9 @@
 import 'dart:math';
 
-import '../../domain/models/exercise_mode.dart';
-import '../../domain/models/exercise_settings.dart';
-import '../../domain/models/math_question.dart';
+import 'package:math_sprint/domain/models/exercise_mode.dart';
+import 'package:math_sprint/domain/models/exercise_settings.dart';
+import 'package:math_sprint/domain/models/math_question.dart';
+import 'package:math_sprint/domain/models/skill_node.dart';
 
 class MathGeneratorService {
   MathGeneratorService({Random? random}) : _rng = random ?? Random();
@@ -81,7 +82,23 @@ class MathGeneratorService {
       ),
       ExerciseModeId.timeAttack => _genMixed(difficulty),
       ExerciseModeId.daily => _genMixed(DifficultyLevel.medium),
+      ExerciseModeId.dailyPlan => _genMixed(difficulty),
+      ExerciseModeId.hybridSprint => _genHybridQuick(difficulty),
     };
+  }
+
+  MathQuestion _genHybridQuick(DifficultyLevel d) {
+    final maxR = d == DifficultyLevel.easy ? 10 : 18;
+    final r = _randRange(3, maxR);
+    final a = _randRange(3, 12);
+    final b = _randRange(2, 9);
+    return MathQuestion(
+      prompt: '√${r * r} + $a × $b',
+      answer: '${r + a * b}',
+      skillNodeId: SkillNodeId.hybrid,
+      complexityElo: 1280,
+      targetLatencyMs: 3000,
+    );
   }
 
   List<MathQuestion> _generateDailyWorkout() {
@@ -258,7 +275,15 @@ class MathGeneratorService {
     };
     final root = _randRange(minRoot, maxRoot);
     final square = root * root;
-    return MathQuestion(prompt: '√$square', answer: '$root');
+    final meta = SkillCatalog.metaFor(SkillNodeId.sqRoots);
+    return MathQuestion(
+      prompt: '√$square',
+      answer: '$root',
+      skillNodeId: SkillNodeId.sqRoots,
+      complexityElo: meta.baseElo + (root > 15 ? 120 : 0),
+      targetLatencyMs: meta.targetLatencyMs,
+      itemKey: root <= 30 ? 'sqrt_$root' : null,
+    );
   }
 
   MathQuestion _genCubeRoot(DifficultyLevel d) {
@@ -271,7 +296,15 @@ class MathGeneratorService {
     };
     final root = _randRange(minRoot, maxRoot);
     final cube = root * root * root;
-    return MathQuestion(prompt: '³√$cube', answer: '$root');
+    final meta = SkillCatalog.metaFor(SkillNodeId.cubeRoots);
+    return MathQuestion(
+      prompt: '³√$cube',
+      answer: '$root',
+      skillNodeId: SkillNodeId.cubeRoots,
+      complexityElo: meta.baseElo + (root > 9 ? 110 : 0),
+      targetLatencyMs: meta.targetLatencyMs,
+      itemKey: root <= 15 ? 'cbrt_$root' : null,
+    );
   }
 
   MathQuestion _genExponents(DifficultyLevel d) {
@@ -320,7 +353,27 @@ class MathGeneratorService {
     for (var i = 0; i < exp; i++) {
       val *= base;
     }
-    return MathQuestion(prompt: '$base${sup[exp]}', answer: '$val');
+    final SkillNodeId node;
+    String? itemKey;
+    if (exp == 2 && base <= 15) {
+      node = SkillNodeId.squares1to15;
+      itemKey = 'sq_$base';
+    } else if (exp == 2) {
+      node = SkillNodeId.squares16to30;
+      if (base <= 30) itemKey = 'sq_$base';
+    } else {
+      node = SkillNodeId.cubes1to15;
+      if (exp == 3 && base <= 15) itemKey = 'cb_$base';
+    }
+    final meta = SkillCatalog.metaFor(node);
+    return MathQuestion(
+      prompt: '$base${sup[exp]}',
+      answer: '$val',
+      skillNodeId: node,
+      complexityElo: meta.baseElo + (base > 15 ? 80 : 0),
+      targetLatencyMs: meta.targetLatencyMs,
+      itemKey: itemKey,
+    );
   }
 
   MathQuestion _genMissingNumber(DifficultyLevel d) {

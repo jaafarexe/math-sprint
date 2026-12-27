@@ -36,6 +36,22 @@ void main() {
       expect(find.text('الأساسيات'), findsOneWidget);
       expect(find.text('الجمع'), findsOneWidget);
 
+      // Open 30-Day Mastery Plan
+      await tester.tap(find.text('خطة الاحتراف (30 يوماً)'));
+      await tester.pumpAndSettle();
+      expect(find.text('اليوم 1 / 30'), findsOneWidget);
+      expect(find.text('الأسبوع 1: تأسيس السرعة والتدفق'), findsOneWidget);
+      // Open Smart Analytics from Plan header
+      await tester.tap(find.byIcon(Icons.psychology_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('التحليل الذكي والمهارات'), findsOneWidget);
+      expect(find.text('تحليل عنق الزجاجة'), findsOneWidget);
+      expect(find.text('مصفوفة المهارات الدقيقة'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.chevron_right_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.chevron_right_rounded));
+      await tester.pumpAndSettle();
+
       // Open Multiplication Tables 1-50
       await tester.tap(find.text('جداول الضرب'));
       await tester.pumpAndSettle();

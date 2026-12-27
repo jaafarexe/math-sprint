@@ -1,6 +1,7 @@
 import '../../domain/models/app_settings.dart';
 import '../../domain/models/exercise_mode.dart';
 import '../../domain/models/exercise_settings.dart';
+import '../../domain/models/skill_node.dart';
 import '../../domain/models/workout_run.dart';
 import '../services/local_storage_service.dart';
 
@@ -13,6 +14,7 @@ class WorkoutRepository {
   static const String _exerciseSettingsKey = 'math_sprint_exercise_settings_v1';
   static const String _customConfigKey = 'math_sprint_custom_config_v1';
   static const String _runsKey = 'math_sprint_workout_runs_v1';
+  static const String _adaptiveProfileKey = 'math_sprint_adaptive_profile_v2';
 
   Future<AppSettings> loadAppSettings() async {
     final map = await _storage.readJsonMap(_appSettingsKey);
@@ -81,7 +83,18 @@ class WorkoutRepository {
     return capped;
   }
 
+  Future<AdaptiveProfile> loadAdaptiveProfile() async {
+    final map = await _storage.readJsonMap(_adaptiveProfileKey);
+    if (map == null) return const AdaptiveProfile();
+    return AdaptiveProfile.fromJson(map);
+  }
+
+  Future<void> saveAdaptiveProfile(AdaptiveProfile profile) async {
+    await _storage.writeJsonMap(_adaptiveProfileKey, profile.toJson());
+  }
+
   Future<void> clearAllStats() async {
     await _storage.remove(_runsKey);
+    await _storage.remove(_adaptiveProfileKey);
   }
 }

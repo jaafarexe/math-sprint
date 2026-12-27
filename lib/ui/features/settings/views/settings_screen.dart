@@ -97,6 +97,15 @@ class SettingsScreen extends StatelessWidget {
                               ),
                               _CardDivider(color: p.cardBorder),
                               _NavRow(
+                                icon: Icons.speed_rounded,
+                                title: s.strictnessTitle,
+                                trailingText: s.strictnessLabel(
+                                  settings.latencyStrictness,
+                                ),
+                                onTap: () => _pickStrictness(context),
+                              ),
+                              _CardDivider(color: p.cardBorder),
+                              _NavRow(
                                 icon: Icons.notifications_none_rounded,
                                 title: s.reminders,
                                 trailingText: reminderText,
@@ -311,6 +320,80 @@ class SettingsScreen extends StatelessWidget {
                         : null,
                     onTap: () {
                       viewModel.setKeypadLayout(layout);
+                      Navigator.of(ctx).pop();
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickStrictness(BuildContext context) async {
+    final p = context.palette;
+    final s = viewModel.strings;
+    final current = viewModel.appSettings.latencyStrictness;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: p.cardBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: p.cardBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                s.strictnessTitle,
+                style: TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
+                  color: p.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 14),
+              for (final level in LatencyStrictness.values)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(
+                        color: current == level ? p.accent : p.cardBorder,
+                        width: current == level ? 1.8 : 1,
+                      ),
+                    ),
+                    tileColor: current == level ? p.accentSoft : p.cardBg,
+                    leading: Icon(Icons.speed_rounded, color: p.accent),
+                    title: Text(
+                      s.strictnessLabel(level),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: p.textPrimary,
+                      ),
+                    ),
+                    trailing: current == level
+                        ? Icon(Icons.check_circle_rounded, color: p.accent)
+                        : null,
+                    onTap: () {
+                      viewModel.setLatencyStrictness(level);
                       Navigator.of(ctx).pop();
                     },
                   ),

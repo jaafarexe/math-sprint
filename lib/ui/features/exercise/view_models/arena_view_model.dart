@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:math_sprint/data/services/adaptive_question_builder.dart';
+import 'package:math_sprint/data/services/adaptive_training_engine.dart';
 import 'package:math_sprint/data/services/math_generator_service.dart';
 import 'package:math_sprint/data/services/native_feedback_service.dart';
 import 'package:math_sprint/domain/models/app_settings.dart';
 import 'package:math_sprint/domain/models/exercise_mode.dart';
 import 'package:math_sprint/domain/models/exercise_settings.dart';
 import 'package:math_sprint/domain/models/math_question.dart';
+import 'package:math_sprint/domain/models/skill_node.dart';
+import 'package:math_sprint/domain/models/training_plan.dart';
 import 'package:math_sprint/domain/models/workout_run.dart';
 import 'package:math_sprint/ui/features/home/view_models/home_view_model.dart';
 
@@ -25,7 +29,10 @@ class ArenaViewModel extends ChangeNotifier {
     this.tableMin,
     this.tableMax,
     this.tableMaxFactor = 12,
-  }) : _feedback = feedbackService;
+    this.planDaySpec,
+    this.focusNodeId,
+  }) : _feedback = feedbackService,
+       _adaptiveEngine = homeViewModel.adaptiveEngine;
 
   final ExerciseModeId modeId;
   final ExerciseSettings settings;
@@ -33,15 +40,25 @@ class ArenaViewModel extends ChangeNotifier {
   final HomeViewModel homeViewModel;
   final MathGeneratorService _generator;
   final NativeFeedbackService _feedback;
+  final AdaptiveTrainingEngine _adaptiveEngine;
   final CustomWorkoutConfig? customConfig;
   final int? tableMin;
   final int? tableMax;
   final int tableMaxFactor;
+  final TrainingDaySpec? planDaySpec;
+  final SkillNodeId? focusNodeId;
 
   bool get isTimeAttack =>
       modeId == ExerciseModeId.timeAttack ||
       (modeId == ExerciseModeId.custom &&
           (customConfig?.isTimeAttack ?? false));
+
+  bool get isAdaptiveSession =>
+      planDaySpec != null ||
+      focusNodeId != null ||
+      modeId == ExerciseModeId.daily ||
+      modeId == ExerciseModeId.dailyPlan ||
+      modeId == ExerciseModeId.hybridSprint;
 
   int get timeAttackTotalMs =>
       (modeId == ExerciseModeId.custom
@@ -81,10 +98,35 @@ class ArenaViewModel extends ChangeNotifier {
   bool _isNewPersonalBest = false;
   bool get isNewPersonalBest => _isNewPersonalBest;
 
+  bool _passedDayTarget = false;
+  bool get passedDayTarget => _passedDayTarget;
+
   WorkoutRun? _completedRun;
   WorkoutRun? get completedRun => _completedRun;
 
-  // Memory mode flash state
+  // Live Elo tracking
+  int _eloBefore = 1000;
+  int get eloBefore => _eloBefore;
+  int _liveElo = 1000;
+  int get liveElo => _liveElo;
+  int _lastEloDelta = 0;
+  int get lastEloDelta => _lastEloDelta;
+  late AdaptiveProfile _workingProfile;
+
+  // Bottleneck Analyzer telemetry (milliseconds)
+  int _questionStartMs = 0;
+  int? _firstKeyMs;
+  int? _lastKeyMs;
+  final List<int> _interKeySamples = [];
+  int _thinkingSumMs = 0;
+  int _typingSumMs = 0;
+  int _telemetryCount = 0;
+
+  int get sessionAvgThinkingMs =>
+      _telemetryCount == 0 ? 0 : (_thinkingSumMs / _telemetryCount).round();
+  int get sessionAvgTypingMs =>
+      _telemetryCount == 0 ? 0 : (_typingSumMs / _telemetryCount).round();
+
   int _memoryVisibleStepIndex = 0;
   int get memoryVisibleStepIndex => _memoryVisibleStepIndex;
 
@@ -96,6 +138,7 @@ class ArenaViewModel extends ChangeNotifier {
   Timer? _memoryTimer;
   bool _inputLocked = false;
   bool _disposed = false;
+  bool _currentQuestionMissedOnce = false;
 
   int _elapsedMs = 0;
   int get elapsedMs => _elapsedMs;
@@ -107,7 +150,40 @@ class ArenaViewModel extends ChangeNotifier {
   }
 
   void start() {
-    if (isTimeAttack) {
+    _workingProfile = homeViewModel.adaptiveProfile;
+    _eloBefore = _workingProfile.globalElo;
+    _liveElo = _eloBefore;
+    _lastEloDelta = 0;
+
+    _thinkingSumMs = 0;
+    _typingSumMs = 0;
+    _telemetryCount = 0;
+
+    final builder = AdaptiveQuestionBuilder(engine: _adaptiveEngine);
+
+    if (planDaySpec != null) {
+      _questions = builder.buildPlanDaySession(
+        daySpec: planDaySpec!,
+        profile: _workingProfile,
+      );
+    } else if (focusNodeId != null) {
+      _questions = builder.buildFocusedNodeSession(
+        nodeId: focusNodeId!,
+        count: settings.questionCount,
+        profile: _workingProfile,
+      );
+    } else if (modeId == ExerciseModeId.daily ||
+        modeId == ExerciseModeId.dailyPlan) {
+      _questions = builder.buildPlanDaySession(
+        daySpec: homeViewModel.currentPlanDaySpec,
+        profile: _workingProfile,
+      );
+    } else if (modeId == ExerciseModeId.hybridSprint) {
+      _questions = builder.buildHybridSprint(
+        count: settings.questionCount,
+        profile: _workingProfile,
+      );
+    } else if (isTimeAttack) {
       _questions = _generator.generateSession(
         modeId: modeId,
         settings: settings.copyWith(questionCount: 150),
@@ -135,7 +211,9 @@ class ArenaViewModel extends ChangeNotifier {
     _isFinished = false;
     _completedRun = null;
     _isNewPersonalBest = false;
+    _passedDayTarget = false;
     _inputLocked = false;
+    _currentQuestionMissedOnce = false;
 
     _stopwatch
       ..reset()
@@ -156,12 +234,21 @@ class ArenaViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _markQuestionReady() {
+    _questionStartMs = _stopwatch.elapsedMilliseconds;
+    _firstKeyMs = null;
+    _lastKeyMs = null;
+    _interKeySamples.clear();
+    _currentQuestionMissedOnce = false;
+  }
+
   void _prepareCurrentQuestion() {
     _memoryTimer?.cancel();
     final q = currentQuestion;
     if (q == null || q.memorySteps == null || q.memorySteps!.isEmpty) {
       _memoryReadyForInput = true;
       _memoryVisibleStepIndex = 0;
+      _markQuestionReady();
       return;
     }
 
@@ -184,6 +271,7 @@ class ArenaViewModel extends ChangeNotifier {
       } else {
         timer.cancel();
         _memoryReadyForInput = true;
+        _markQuestionReady();
         notifyListeners();
       }
     });
@@ -200,6 +288,15 @@ class ArenaViewModel extends ChangeNotifier {
     if (_isFinished || _inputLocked || !_memoryReadyForInput) return;
     final q = currentQuestion;
     if (q == null) return;
+
+    final nowMs = _stopwatch.elapsedMilliseconds;
+    if (_firstKeyMs == null) {
+      _firstKeyMs = nowMs;
+      _lastKeyMs = nowMs;
+    } else if (_lastKeyMs != null) {
+      _interKeySamples.add(nowMs - _lastKeyMs!);
+      _lastKeyMs = nowMs;
+    }
 
     if (char == '.' && _typedInput.contains('.')) return;
     if (char == '/' && (_typedInput.contains('/') || _typedInput.isEmpty)) {
@@ -282,7 +379,44 @@ class ArenaViewModel extends ChangeNotifier {
     }
   }
 
+  void _recordAdaptiveResult(MathQuestion q, {required bool isCorrect}) {
+    final nowMs = _stopwatch.elapsedMilliseconds;
+    final totalMs = (nowMs - _questionStartMs).clamp(150, 30000);
+    final thinkingMs = _firstKeyMs != null
+        ? (_firstKeyMs! - _questionStartMs).clamp(50, totalMs)
+        : totalMs;
+    final typingMs = (totalMs - thinkingMs).clamp(0, totalMs);
+    final avgInterKey = _interKeySamples.isEmpty
+        ? 0.0
+        : _interKeySamples.reduce((a, b) => a + b) / _interKeySamples.length;
+
+    if (isCorrect) {
+      _thinkingSumMs += thinkingMs;
+      _typingSumMs += typingMs;
+      _telemetryCount++;
+    }
+
+    final outcome = _adaptiveEngine.recordAnswer(
+      profile: _workingProfile,
+      question: q,
+      actualMs: totalMs,
+      isCorrect: isCorrect,
+      thinkingMs: thinkingMs,
+      typingMs: typingMs,
+      avgInterKeyMs: avgInterKey,
+      strictnessMultiplier: appSettings.latencyStrictness.multiplier,
+    );
+    _workingProfile = outcome.profile;
+    _liveElo = _workingProfile.globalElo;
+    _lastEloDelta = outcome.eloDelta;
+  }
+
   void _handleCorrect() {
+    final q = currentQuestion;
+    if (q != null) {
+      _recordAdaptiveResult(q, isCorrect: true);
+    }
+
     _inputLocked = true;
     _solvedCount++;
     _feedbackState = ArenaFeedbackState.correct;
@@ -303,6 +437,19 @@ class ArenaViewModel extends ChangeNotifier {
   }
 
   void _handleWrong() {
+    final q = currentQuestion;
+    if (q != null) {
+      _recordAdaptiveResult(q, isCorrect: false);
+      // SRS reinforcement: re-insert missed question later in the same session!
+      if (isAdaptiveSession && !_currentQuestionMissedOnce && !q.isRetry) {
+        _currentQuestionMissedOnce = true;
+        final insertAt = (_currentIndex + 3).clamp(0, _questions.length);
+        final updated = List<MathQuestion>.from(_questions)
+          ..insert(insertAt, q.copyWith(isRetry: true));
+        _questions = updated;
+      }
+    }
+
     _inputLocked = true;
     _mistakes++;
     _feedbackState = ArenaFeedbackState.wrong;
@@ -382,6 +529,36 @@ class ArenaViewModel extends ChangeNotifier {
       enabled: appSettings.soundsEnabled,
     );
 
+    final activeDay =
+        planDaySpec ??
+        (modeId == ExerciseModeId.daily || modeId == ExerciseModeId.dailyPlan
+            ? homeViewModel.currentPlanDaySpec
+            : null);
+
+    final avgMs = _solvedCount == 0 ? _elapsedMs : _elapsedMs ~/ _solvedCount;
+    final accuracy = _solvedCount + _mistakes == 0
+        ? 1.0
+        : _solvedCount / (_solvedCount + _mistakes);
+
+    if (activeDay != null) {
+      final targetMs =
+          (activeDay.targetAvgMs * appSettings.latencyStrictness.multiplier)
+              .round();
+      _passedDayTarget =
+          avgMs <= targetMs && accuracy >= activeDay.targetAccuracy;
+      _workingProfile = _adaptiveEngine.recordDayCompletion(
+        profile: _workingProfile,
+        daySpec: activeDay,
+        avgMsPerQuestion: avgMs,
+        accuracy: accuracy,
+        avgThinkingMs: sessionAvgThinkingMs,
+        avgTypingMs: sessionAvgTypingMs,
+        strictnessMultiplier: appSettings.latencyStrictness.multiplier,
+      );
+    }
+
+    await homeViewModel.saveAdaptiveProfile(_workingProfile);
+
     final run = WorkoutRun(
       id: '${DateTime.now().microsecondsSinceEpoch}',
       modeId: modeId,
@@ -393,6 +570,15 @@ class ArenaViewModel extends ChangeNotifier {
       wrongBehavior: wrongBehavior,
       completedAt: DateTime.now(),
       isTimeAttack: isTimeAttack,
+      avgThinkingMs: sessionAvgThinkingMs,
+      avgTypingMs: sessionAvgTypingMs,
+      eloBefore: _eloBefore,
+      eloAfter: _liveElo,
+      targetSpeedMs: activeDay != null
+          ? (activeDay.targetAvgMs * appSettings.latencyStrictness.multiplier)
+                .round()
+          : null,
+      planDayNumber: activeDay?.dayNumber,
     );
 
     _completedRun = run;

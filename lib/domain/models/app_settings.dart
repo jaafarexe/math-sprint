@@ -11,6 +11,15 @@ enum AppThemeId {
 
 enum AppLocaleCode { ar, en }
 
+enum LatencyStrictness {
+  relaxed(1.2),
+  standard(1.0),
+  strict(0.85);
+
+  const LatencyStrictness(this.multiplier);
+  final double multiplier;
+}
+
 class AppSettings {
   const AppSettings({
     this.soundsEnabled = true,
@@ -19,6 +28,7 @@ class AppSettings {
     this.keypadLayout = KeypadLayout.phone,
     this.themeId = AppThemeId.oceanBlue,
     this.locale = AppLocaleCode.ar,
+    this.latencyStrictness = LatencyStrictness.standard,
     this.reminderEnabled = false,
     this.reminderHour = 19,
     this.reminderMinute = 0,
@@ -33,6 +43,7 @@ class AppSettings {
   final KeypadLayout keypadLayout;
   final AppThemeId themeId;
   final AppLocaleCode locale;
+  final LatencyStrictness latencyStrictness;
   final bool reminderEnabled;
   final int reminderHour;
   final int reminderMinute;
@@ -47,6 +58,7 @@ class AppSettings {
     KeypadLayout? keypadLayout,
     AppThemeId? themeId,
     AppLocaleCode? locale,
+    LatencyStrictness? latencyStrictness,
     bool? reminderEnabled,
     int? reminderHour,
     int? reminderMinute,
@@ -61,6 +73,7 @@ class AppSettings {
       keypadLayout: keypadLayout ?? this.keypadLayout,
       themeId: themeId ?? this.themeId,
       locale: locale ?? this.locale,
+      latencyStrictness: latencyStrictness ?? this.latencyStrictness,
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
       reminderHour: reminderHour ?? this.reminderHour,
       reminderMinute: reminderMinute ?? this.reminderMinute,
@@ -77,6 +90,7 @@ class AppSettings {
     'keypadLayout': keypadLayout.name,
     'themeId': themeId.name,
     'locale': locale.name,
+    'latencyStrictness': latencyStrictness.name,
     'reminderEnabled': reminderEnabled,
     'reminderHour': reminderHour,
     'reminderMinute': reminderMinute,
@@ -103,6 +117,10 @@ class AppSettings {
       locale: AppLocaleCode.values.firstWhere(
         (l) => l.name == json['locale'],
         orElse: () => AppLocaleCode.ar,
+      ),
+      latencyStrictness: LatencyStrictness.values.firstWhere(
+        (s) => s.name == json['latencyStrictness'],
+        orElse: () => LatencyStrictness.standard,
       ),
       reminderEnabled: json['reminderEnabled'] as bool? ?? false,
       reminderHour: (json['reminderHour'] as num?)?.toInt() ?? 19,
