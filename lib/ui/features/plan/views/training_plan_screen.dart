@@ -332,6 +332,13 @@ class _PlanDayCard extends StatelessWidget {
     final targetSec = (effectiveTargetMs / 1000.0).toStringAsFixed(2);
     final accPct = (spec.targetAccuracy * 100).round();
 
+    final neutralBadgeBg = p.isDark
+        ? Colors.white.withValues(alpha: 0.09)
+        : Colors.black.withValues(alpha: 0.055);
+    final completedMutedBg = p.isDark
+        ? Colors.white.withValues(alpha: 0.12)
+        : Colors.black.withValues(alpha: 0.075);
+
     return LiquidSpringPressable(
       pressedScale: 0.985,
       onTap: onTap,
@@ -365,7 +372,7 @@ class _PlanDayCard extends StatelessWidget {
                 child: passed
                     ? const Icon(
                         Icons.star_rounded,
-                        color: Colors.white,
+                        color: Color(0xFF14232E),
                         size: 24,
                       )
                     : Text(
@@ -445,12 +452,12 @@ class _PlanDayCard extends StatelessWidget {
                         text: isArabic
                             ? 'هدف $targetSecث/س'
                             : '≤ ${targetSec}s/q',
-                        bg: p.scaffoldBg,
+                        bg: neutralBadgeBg,
                         fg: p.textPrimary,
                       ),
                       _TinyBadge(
                         text: '$accPct%+',
-                        bg: p.scaffoldBg,
+                        bg: neutralBadgeBg,
                         fg: p.textSecondary,
                       ),
                       if (done)
@@ -460,8 +467,8 @@ class _PlanDayCard extends StatelessWidget {
                               : 'Best ${(completion!.avgMsPerQuestion / 1000).toStringAsFixed(2)}s',
                           bg: passed
                               ? p.fasterGreen.withValues(alpha: 0.14)
-                              : p.cardBorder.withValues(alpha: 0.6),
-                          fg: passed ? p.fasterGreen : p.textSecondary,
+                              : completedMutedBg,
+                          fg: passed ? p.fasterGreen : p.textPrimary,
                         ),
                     ],
                   ),
