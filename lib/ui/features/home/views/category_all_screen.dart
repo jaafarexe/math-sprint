@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:math_sprint/domain/models/exercise_mode.dart';
 import 'package:math_sprint/ui/core/theme/app_theme.dart';
 import 'package:math_sprint/ui/core/widgets/glass_icon_button.dart';
+import 'package:math_sprint/ui/core/widgets/liquid_glass.dart';
 import 'package:math_sprint/ui/core/widgets/mode_tile.dart';
 import 'package:math_sprint/ui/features/exercise/views/custom_mode_sheet.dart';
 import 'package:math_sprint/ui/features/exercise/views/exercise_detail_screen.dart';
@@ -26,54 +27,51 @@ class CategoryAllScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: p.scaffoldBg,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
-                  child: Row(
-                    children: [
-                      SoftBackButton(
-                        onTap: () => Navigator.of(context).pop(),
-                        tooltip: s.back,
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Text(
-                          s.categoryTitle(category),
-                          style: TextStyle(
-                            fontSize: 21,
-                            fontWeight: FontWeight.w800,
-                            color: p.accent,
+      body: LiquidAmbientBackdrop(
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
+                    child: Row(
+                      children: [
+                        SoftBackButton(
+                          onTap: () => Navigator.of(context).pop(),
+                          tooltip: s.back,
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            s.categoryTitle(category),
+                            style: TextStyle(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w800,
+                              color: p.textPrimary,
+                              letterSpacing: -0.4,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
-                    itemCount: modes.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, idx) {
-                      final meta = modes[idx];
-                      final best = homeViewModel.bestTimeFor(meta.id);
-                      return Material(
-                        color: p.cardBg,
-                        borderRadius: BorderRadius.circular(20),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(20),
+                  Expanded(
+                    child: ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+                      itemCount: modes.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, idx) {
+                        final meta = modes[idx];
+                        final best = homeViewModel.bestTimeFor(meta.id);
+                        return LiquidSpringPressable(
+                          pressedScale: 0.985,
                           onTap: () => _openMode(context, meta),
-                          child: Container(
+                          child: LiquidGlassSurface(
+                            borderRadius: 22,
+                            blurSigma: 14,
                             padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: p.cardBorder),
-                            ),
                             child: Row(
                               children: [
                                 ModeTile(
@@ -135,12 +133,12 @@ class CategoryAllScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

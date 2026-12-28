@@ -5,6 +5,7 @@ import 'package:math_sprint/domain/models/exercise_settings.dart';
 import 'package:math_sprint/domain/models/skill_node.dart';
 import 'package:math_sprint/ui/core/theme/app_theme.dart';
 import 'package:math_sprint/ui/core/widgets/glass_icon_button.dart';
+import 'package:math_sprint/ui/core/widgets/liquid_glass.dart';
 import 'package:math_sprint/ui/features/exercise/views/arena_screen.dart';
 import 'package:math_sprint/ui/features/home/view_models/home_view_model.dart';
 
@@ -33,6 +34,12 @@ class _AdaptiveAnalyticsScreenState extends State<AdaptiveAnalyticsScreen> {
         final strictMult =
             widget.homeViewModel.appSettings.latencyStrictness.multiplier;
         final bottleneck = profile.bottleneck;
+        final gradStart = Color.lerp(p.heroBg, p.accent, 0.25)!;
+        final gradEnd = Color.lerp(
+          p.heroBg,
+          Colors.black,
+          p.isOled ? 0.30 : 0.14,
+        )!;
 
         // Sort nodes descending by priority weight W so weakest appear first.
         final sortedNodes = List<SkillNodeMeta>.from(SkillCatalog.all)
@@ -48,316 +55,347 @@ class _AdaptiveAnalyticsScreenState extends State<AdaptiveAnalyticsScreen> {
 
         return Scaffold(
           backgroundColor: p.scaffoldBg,
-          body: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 660),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
-                      child: Row(
-                        children: [
-                          SoftBackButton(
-                            onTap: () => Navigator.of(context).pop(),
-                            tooltip: s.back,
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Text(
-                              s.smartAnalyticsTitle,
-                              style: TextStyle(
-                                fontSize: 21,
-                                fontWeight: FontWeight.w800,
-                                color: p.accent,
+          body: LiquidAmbientBackdrop(
+            child: SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 660),
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
+                        child: Row(
+                          children: [
+                            SoftBackButton(
+                              onTap: () => Navigator.of(context).pop(),
+                              tooltip: s.back,
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Text(
+                                s.smartAnalyticsTitle,
+                                style: TextStyle(
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.w800,
+                                  color: p.textPrimary,
+                                  letterSpacing: -0.4,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
-                        children: [
-                          // Dynamic Elo Hero Card
-                          Container(
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: p.heroBg,
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        ar
-                                            ? 'تقييم المهارة الديناميكي (Elo)'
-                                            : 'Dynamic Elo Rating',
-                                        style: TextStyle(
-                                          color: p.onHero.withValues(
-                                            alpha: 0.78,
+                      Expanded(
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+                          children: [
+                            // Dynamic Elo Hero Card
+                            Container(
+                              padding: const EdgeInsets.all(20),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(26),
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [gradStart, p.heroBg, gradEnd],
+                                ),
+                                border: Border.all(
+                                  color: Colors.white.withValues(
+                                    alpha: p.isDark ? 0.18 : 0.24,
+                                  ),
+                                ),
+                                boxShadow: p.isOled
+                                    ? null
+                                    : [
+                                        BoxShadow(
+                                          color: p.heroBg.withValues(
+                                            alpha: p.isDark ? 0.4 : 0.26,
                                           ),
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
+                                          blurRadius: 22,
+                                          offset: const Offset(0, 10),
+                                        ),
+                                      ],
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          ar
+                                              ? 'تقييم المهارة الديناميكي (Elo)'
+                                              : 'Dynamic Elo Rating',
+                                          style: TextStyle(
+                                            color: p.onHero.withValues(
+                                              alpha: 0.78,
+                                            ),
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Directionality(
+                                          textDirection: TextDirection.ltr,
+                                          child: Text(
+                                            '${profile.globalElo}',
+                                            style: TextStyle(
+                                              fontSize: 42,
+                                              fontWeight: FontWeight.w800,
+                                              color: p.onHero,
+                                              letterSpacing: -1.0,
+                                              fontFeatures: const [
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: p.gold,
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            s.eloLevelLabel(profile.globalElo),
+                                            style: const TextStyle(
+                                              color: Color(0xFF14232E),
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.all(14),
+                                    decoration: BoxDecoration(
+                                      color: p.heroSubtleBg,
+                                      borderRadius: BorderRadius.circular(18),
+                                      border: Border.all(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.16,
                                         ),
                                       ),
-                                      const SizedBox(height: 6),
-                                      Directionality(
-                                        textDirection: TextDirection.ltr,
-                                        child: Text(
-                                          '${profile.globalElo}',
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Icon(
+                                          Icons.star_rounded,
+                                          color: p.gold,
+                                          size: 28,
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          '$masteredItemsCount',
                                           style: TextStyle(
-                                            fontSize: 40,
-                                            fontWeight: FontWeight.w800,
                                             color: p.onHero,
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 18,
                                             fontFeatures: const [
                                               FontFeature.tabularFigures(),
                                             ],
                                           ),
                                         ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 4,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: p.gold,
-                                          borderRadius: BorderRadius.circular(
-                                            14,
+                                        Text(
+                                          ar ? 'عنصر متقن' : 'Mastered',
+                                          style: TextStyle(
+                                            color: p.onHero.withValues(
+                                              alpha: 0.78,
+                                            ),
+                                            fontSize: 11,
                                           ),
-                                        ),
-                                        child: Text(
-                                          s.eloLevelLabel(profile.globalElo),
-                                          style: const TextStyle(
-                                            color: Color(0xFF14232E),
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.all(14),
-                                  decoration: BoxDecoration(
-                                    color: p.heroSubtleBg,
-                                    borderRadius: BorderRadius.circular(18),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Icon(
-                                        Icons.star_rounded,
-                                        color: p.gold,
-                                        size: 28,
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        '$masteredItemsCount',
-                                        style: TextStyle(
-                                          color: p.onHero,
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 18,
-                                        ),
-                                      ),
-                                      Text(
-                                        ar ? 'عنصر متقن' : 'Mastered',
-                                        style: TextStyle(
-                                          color: p.onHero.withValues(
-                                            alpha: 0.78,
-                                          ),
-                                          fontSize: 11,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-
-                          // Bottleneck Analyzer Card
-                          Text(
-                            s.bottleneckTitle,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: p.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: p.cardBg,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: p.cardBorder),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _MetricMini(
-                                        label: s.thinkingTimeLabel,
-                                        value: bottleneck.sampleCount == 0
-                                            ? '—'
-                                            : '${bottleneck.avgThinkingMs.round()} ms',
-                                        color: p.accent,
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: _MetricMini(
-                                        label: s.typingTimeLabel,
-                                        value: bottleneck.sampleCount == 0
-                                            ? '—'
-                                            : '${bottleneck.avgTypingMs.round()} ms',
-                                        color: p.gold,
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: _MetricMini(
-                                        label: s.interKeyLabel,
-                                        value: bottleneck.sampleCount == 0
-                                            ? '—'
-                                            : '${bottleneck.avgInterKeyMs.round()} ms',
-                                        color: p.fasterGreen,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 12),
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: SizedBox(
-                                    height: 14,
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          flex: (bottleneck.thinkingRatio * 100)
-                                              .round()
-                                              .clamp(10, 90),
-                                          child: Container(color: p.accent),
-                                        ),
-                                        Expanded(
-                                          flex:
-                                              ((1 - bottleneck.thinkingRatio) *
-                                                      100)
-                                                  .round()
-                                                  .clamp(10, 90),
-                                          child: Container(color: p.gold),
                                         ),
                                       ],
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  s.bottleneckDiagnosis(
-                                    bottleneck.primaryBottleneck,
-                                  ),
-                                  style: TextStyle(
-                                    fontSize: 12.8,
-                                    color: p.textSecondary,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 22),
+                            const SizedBox(height: 20),
 
-                          // Skill Matrix Heatmap (12 nodes)
-                          Text(
-                            s.skillMatrixTitle,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: p.textPrimary,
+                            // Bottleneck Analyzer Card
+                            Text(
+                              s.bottleneckTitle,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: p.textPrimary,
+                                letterSpacing: -0.25,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          for (final meta in sortedNodes) ...[
-                            _SkillNodeCard(
-                              meta: meta,
-                              stats: profile.statsFor(meta.id),
-                              strictnessMultiplier: strictMult,
-                              title: s.skillNodeLabel(meta.id),
-                              focusCta: s.focusDrillCta,
-                              isArabic: ar,
-                              onDrill: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => ArenaScreen(
-                                    modeId: ExerciseModeId.dailyPlan,
-                                    homeViewModel: widget.homeViewModel,
-                                    focusNodeId: meta.id,
-                                    overrideSettings: ExerciseSettings(
-                                      questionCount: 15,
-                                      difficulty: meta.defaultDifficulty,
+                            const SizedBox(height: 10),
+                            LiquidGlassSurface(
+                              borderRadius: 22,
+                              blurSigma: 16,
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: _MetricMini(
+                                          label: s.thinkingTimeLabel,
+                                          value: bottleneck.sampleCount == 0
+                                              ? '—'
+                                              : '${bottleneck.avgThinkingMs.round()} ms',
+                                          color: p.accent,
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: _MetricMini(
+                                          label: s.typingTimeLabel,
+                                          value: bottleneck.sampleCount == 0
+                                              ? '—'
+                                              : '${bottleneck.avgTypingMs.round()} ms',
+                                          color: p.gold,
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: _MetricMini(
+                                          label: s.interKeyLabel,
+                                          value: bottleneck.sampleCount == 0
+                                              ? '—'
+                                              : '${bottleneck.avgInterKeyMs.round()} ms',
+                                          color: p.fasterGreen,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: SizedBox(
+                                      height: 14,
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            flex:
+                                                (bottleneck.thinkingRatio * 100)
+                                                    .round()
+                                                    .clamp(10, 90),
+                                            child: Container(color: p.accent),
+                                          ),
+                                          Expanded(
+                                            flex:
+                                                ((1 - bottleneck.thinkingRatio) *
+                                                        100)
+                                                    .round()
+                                                    .clamp(10, 90),
+                                            child: Container(color: p.gold),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    s.bottleneckDiagnosis(
+                                      bottleneck.primaryBottleneck,
+                                    ),
+                                    style: TextStyle(
+                                      fontSize: 12.8,
+                                      color: p.textSecondary,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 22),
+
+                            // Skill Matrix Heatmap (12 nodes)
+                            Text(
+                              s.skillMatrixTitle,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: p.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            for (final meta in sortedNodes) ...[
+                              _SkillNodeCard(
+                                meta: meta,
+                                stats: profile.statsFor(meta.id),
+                                strictnessMultiplier: strictMult,
+                                title: s.skillNodeLabel(meta.id),
+                                focusCta: s.focusDrillCta,
+                                isArabic: ar,
+                                onDrill: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => ArenaScreen(
+                                      modeId: ExerciseModeId.dailyPlan,
+                                      homeViewModel: widget.homeViewModel,
+                                      focusNodeId: meta.id,
+                                      overrideSettings: ExerciseSettings(
+                                        questionCount: 15,
+                                        difficulty: meta.defaultDifficulty,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
+                              const SizedBox(height: 10),
+                            ],
+
+                            const SizedBox(height: 14),
+                            // Individual Item Mastery Matrix (Squares, Cubes, Roots)
+                            Text(
+                              s.itemMatrixTitle,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: p.textPrimary,
+                              ),
                             ),
                             const SizedBox(height: 10),
-                          ],
-
-                          const SizedBox(height: 14),
-                          // Individual Item Mastery Matrix (Squares, Cubes, Roots)
-                          Text(
-                            s.itemMatrixTitle,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: p.textPrimary,
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              children: [
+                                _TabChip(
+                                  label: ar ? 'المربعات (2²–30²)' : 'Squares',
+                                  selected: _itemTab == 0,
+                                  onTap: () => setState(() => _itemTab = 0),
+                                ),
+                                _TabChip(
+                                  label: ar ? 'المكعبات (2³–15³)' : 'Cubes',
+                                  selected: _itemTab == 1,
+                                  onTap: () => setState(() => _itemTab = 1),
+                                ),
+                                _TabChip(
+                                  label: ar ? 'جذر تربيعي' : 'Sq. Roots',
+                                  selected: _itemTab == 2,
+                                  onTap: () => setState(() => _itemTab = 2),
+                                ),
+                                _TabChip(
+                                  label: ar ? 'جذر تكعيبي' : 'Cube Roots',
+                                  selected: _itemTab == 3,
+                                  onTap: () => setState(() => _itemTab = 3),
+                                ),
+                              ],
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
-                            children: [
-                              _TabChip(
-                                label: ar ? 'المربعات (2²–30²)' : 'Squares',
-                                selected: _itemTab == 0,
-                                onTap: () => setState(() => _itemTab = 0),
-                              ),
-                              _TabChip(
-                                label: ar ? 'المكعبات (2³–15³)' : 'Cubes',
-                                selected: _itemTab == 1,
-                                onTap: () => setState(() => _itemTab = 1),
-                              ),
-                              _TabChip(
-                                label: ar ? 'جذر تربيعي' : 'Sq. Roots',
-                                selected: _itemTab == 2,
-                                onTap: () => setState(() => _itemTab = 2),
-                              ),
-                              _TabChip(
-                                label: ar ? 'جذر تكعيبي' : 'Cube Roots',
-                                selected: _itemTab == 3,
-                                onTap: () => setState(() => _itemTab = 3),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          _ItemMatrixGrid(
-                            tabIndex: _itemTab,
-                            profile: profile,
-                            isArabic: ar,
-                          ),
-                        ],
+                            const SizedBox(height: 12),
+                            _ItemMatrixGrid(
+                              tabIndex: _itemTab,
+                              profile: profile,
+                              isArabic: ar,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -457,13 +495,10 @@ class _SkillNodeCard extends StatelessWidget {
         ? p.fasterGreen
         : p.accent;
 
-    return Container(
+    return LiquidGlassSurface(
+      borderRadius: 20,
+      blurSigma: 14,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: p.cardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: p.cardBorder),
-      ),
       child: Column(
         children: [
           Row(

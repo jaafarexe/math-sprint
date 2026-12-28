@@ -38,6 +38,9 @@ class NativeFeedbackService {
     required int minute,
     required String title,
     required String body,
+    bool followUpEnabled = true,
+    int followUpHours = 2,
+    String? followUpBody,
   }) async {
     try {
       await _reminderChannel.invokeMethod<bool>('scheduleDaily', {
@@ -45,7 +48,18 @@ class NativeFeedbackService {
         'minute': minute,
         'title': title,
         'body': body,
+        'followUpEnabled': followUpEnabled,
+        'followUpHours': followUpHours,
+        'followUpBody': followUpBody ?? body,
       });
+    } on MissingPluginException {
+      // Ignored on non-Android targets/tests
+    } catch (_) {}
+  }
+
+  Future<void> markPlanCompletedToday() async {
+    try {
+      await _reminderChannel.invokeMethod<bool>('markPlanCompletedToday');
     } on MissingPluginException {
       // Ignored on non-Android targets/tests
     } catch (_) {}

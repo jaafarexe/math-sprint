@@ -1,8 +1,10 @@
+import 'dart:ui';
+
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/app_settings.dart';
-import '../../../domain/models/math_question.dart';
-import '../theme/app_theme.dart';
+import 'package:math_sprint/domain/models/app_settings.dart';
+import 'package:math_sprint/domain/models/math_question.dart';
+import 'package:math_sprint/ui/core/theme/app_theme.dart';
 
 class MathKeypad extends StatelessWidget {
   const MathKeypad({
@@ -46,95 +48,113 @@ class MathKeypad extends StatelessWidget {
       AnswerInputType.integer => 'C',
     };
 
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
-        decoration: BoxDecoration(
-          color: p.keypadBg,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final row in rows) ...[
-                Row(
-                  children: [
-                    for (var i = 0; i < row.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 10),
-                      Expanded(
-                        child: _InstantKey(
-                          label: row[i],
-                          bgColor: p.keypadKeyBg,
-                          fgColor: p.textPrimary,
-                          onTrigger: () => onDigit(row[i]),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 10),
-              ],
-              Row(
-                children: [
-                  Expanded(
-                    child: _InstantKey(
-                      label: specialKey,
-                      bgColor: p.accentSoft,
-                      fgColor: p.accent,
-                      fontSize: specialKey == '/' ? 26 : 24,
-                      onTrigger: () {
-                        if (specialKey == 'C') {
-                          onClear();
-                        } else {
-                          onDigit(specialKey);
-                        }
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _InstantKey(
-                      label: '0',
-                      bgColor: p.keypadKeyBg,
-                      fgColor: p.textPrimary,
-                      onTrigger: () => onDigit('0'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _InstantKey(
-                      icon: Icons.backspace_outlined,
-                      bgColor: p.accentSoft,
-                      fgColor: p.accent,
-                      onTrigger: onBackspace,
-                      onLongPress: onClear,
-                    ),
-                  ),
-                ],
-              ),
-              if (showSubmitButton) ...[
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: _InstantKey(
-                    icon: Icons.check_rounded,
-                    label: 'OK',
-                    bgColor: p.accent,
-                    fgColor: p.onAccent,
-                    height: 50,
-                    fontSize: 18,
-                    onTrigger: onSubmit,
-                  ),
-                ),
-              ],
-            ],
+    final deck = Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+      decoration: BoxDecoration(
+        color: p.keypadBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+        border: Border(
+          top: BorderSide(
+            color: p.useLiquidGlass ? p.glassHighlight : p.cardBorder,
+            width: 1,
           ),
         ),
       ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final row in rows) ...[
+              Row(
+                children: [
+                  for (var i = 0; i < row.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 10),
+                    Expanded(
+                      child: _InstantKey(
+                        label: row[i],
+                        bgColor: p.keypadKeyBg,
+                        fgColor: p.textPrimary,
+                        onTrigger: () => onDigit(row[i]),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 10),
+            ],
+            Row(
+              children: [
+                Expanded(
+                  child: _InstantKey(
+                    label: specialKey,
+                    bgColor: p.accentSoft,
+                    fgColor: p.accent,
+                    fontSize: specialKey == '/' ? 26 : 24,
+                    onTrigger: () {
+                      if (specialKey == 'C') {
+                        onClear();
+                      } else {
+                        onDigit(specialKey);
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _InstantKey(
+                    label: '0',
+                    bgColor: p.keypadKeyBg,
+                    fgColor: p.textPrimary,
+                    onTrigger: () => onDigit('0'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _InstantKey(
+                    icon: Icons.backspace_outlined,
+                    bgColor: p.accentSoft,
+                    fgColor: p.accent,
+                    onTrigger: onBackspace,
+                    onLongPress: onClear,
+                  ),
+                ),
+              ],
+            ),
+            if (showSubmitButton) ...[
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: _InstantKey(
+                  icon: Icons.check_rounded,
+                  label: 'OK',
+                  bgColor: p.accent,
+                  fgColor: p.onAccent,
+                  height: 50,
+                  fontSize: 18,
+                  onTrigger: onSubmit,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: p.useLiquidGlass
+          ? ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(30),
+              ),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                child: deck,
+              ),
+            )
+          : deck,
     );
   }
 }
@@ -169,6 +189,7 @@ class _InstantKeyState extends State<_InstantKey> {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Listener(
       behavior: HitTestBehavior.opaque,
       onPointerDown: (_) {
@@ -181,21 +202,43 @@ class _InstantKeyState extends State<_InstantKey> {
         onLongPress: widget.onLongPress,
         child: AnimatedScale(
           scale: _pressed ? 0.94 : 1.0,
-          duration: const Duration(milliseconds: 55),
+          duration: Duration(milliseconds: _pressed ? 45 : 140),
+          curve: _pressed ? Curves.easeOut : Curves.easeOutBack,
           child: Container(
             height: widget.height,
             decoration: BoxDecoration(
-              color: _pressed
-                  ? widget.bgColor.withValues(alpha: 0.78)
-                  : widget.bgColor,
-              borderRadius: BorderRadius.circular(15),
-              boxShadow: _pressed
+              borderRadius: BorderRadius.circular(18),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  _pressed
+                      ? widget.bgColor.withValues(alpha: 0.65)
+                      : Color.lerp(
+                          widget.bgColor,
+                          Colors.white,
+                          p.isDark ? 0.08 : 0.25,
+                        )!,
+                  _pressed
+                      ? widget.bgColor.withValues(alpha: 0.65)
+                      : widget.bgColor,
+                ],
+              ),
+              border: Border.all(
+                color: p.isDark
+                    ? Colors.white.withValues(alpha: _pressed ? 0.28 : 0.12)
+                    : Colors.white.withValues(alpha: 0.85),
+                width: 1,
+              ),
+              boxShadow: _pressed || p.isOled
                   ? null
                   : [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.05),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
+                        color: Colors.black.withValues(
+                          alpha: p.isDark ? 0.22 : 0.055,
+                        ),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
                       ),
                     ],
             ),
@@ -216,6 +259,9 @@ class _InstantKeyState extends State<_InstantKey> {
                               fontSize: widget.fontSize,
                               fontWeight: FontWeight.w600,
                               color: widget.fgColor,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                       ],

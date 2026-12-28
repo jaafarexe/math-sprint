@@ -10,6 +10,9 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -21,16 +24,38 @@ class ReminderReceiver : BroadcastReceiver() {
             if (!granted) return
         }
 
-        val title = intent.getStringExtra("title") ?: "Math Sprint"
-        val body = intent.getStringExtra("body") ?: "Time for your daily mental math workout!"
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val todayIso = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        val lastCompleted = prefs.getString(KEY_LAST_COMPLETED_DATE, "")
+        val isFollowUp = intent.getBooleanExtra("isFollowUp", false)
+
+        // Never nag the user if they already finished today's plan workout.
+        if (lastCompleted == todayIso) {
+            return
+        }
+
+        val title = intent.getStringExtra("title")
+            ?: prefs.getString(KEY_TITLE, "Jaafarmath")
+            ?: "Jaafarmath"
+        val body = if (isFollowUp) {
+            intent.getStringExtra("followUpBody")
+                ?: prefs.getString(KEY_FOLLOW_UP_BODY, "Don't break your 30-day streak — your workout is waiting!")
+                ?: "Your daily plan workout is waiting!"
+        } else {
+            intent.getStringExtra("body")
+                ?: prefs.getString(KEY_BODY, "Ready for today's Jaafarmath workout?")
+                ?: "Ready for today's Jaafarmath workout?"
+        }
 
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Daily Practice Reminders",
-                NotificationManager.IMPORTANCE_DEFAULT
-            )
+                "Jaafarmath Daily Plan Reminders",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Daily 30-day plan reminders and missed-workout follow-ups"
+            }
             manager.createNotificationChannel(channel)
         }
 
@@ -39,7 +64,7 @@ class ReminderReceiver : BroadcastReceiver() {
         }
         val contentPendingIntent = PendingIntent.getActivity(
             context,
-            100,
+            if (isFollowUp) 102 else 101,
             launchIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -48,16 +73,23 @@ class ReminderReceiver : BroadcastReceiver() {
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(title)
             .setContentText(body)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(contentPendingIntent)
             .build()
 
-        manager.notify(NOTIFICATION_ID, notification)
+        manager.notify(if (isFollowUp) NOTIFICATION_FOLLOW_UP_ID else NOTIFICATION_PRIMARY_ID, notification)
     }
 
     companion object {
-        const val CHANNEL_ID = "math_sprint_daily_reminder"
-        const val NOTIFICATION_ID = 7001
+        const val CHANNEL_ID = "jaafarmath_plan_reminders"
+        const val NOTIFICATION_PRIMARY_ID = 7001
+        const val NOTIFICATION_FOLLOW_UP_ID = 7002
+        const val PREFS_NAME = "jaafarmath_reminders"
+        const val KEY_LAST_COMPLETED_DATE = "last_completed_date"
+        const val KEY_TITLE = "title"
+        const val KEY_BODY = "body"
+        const val KEY_FOLLOW_UP_BODY = "follow_up_body"
     }
 }

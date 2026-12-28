@@ -1,6 +1,9 @@
+import 'dart:ui';
+
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_theme.dart';
+import 'package:math_sprint/ui/core/theme/app_theme.dart';
+import 'package:math_sprint/ui/core/widgets/liquid_glass.dart';
 
 class SoftSquareButton extends StatelessWidget {
   const SoftSquareButton({
@@ -21,37 +24,66 @@ class SoftSquareButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final button = Material(
-      color: p.cardBg,
-      borderRadius: BorderRadius.circular(13),
-      elevation: 0,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(13),
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: p.cardBorder, width: 1),
-            boxShadow: p.isDark
-                ? null
-                : [
-                    BoxShadow(
-                      color: const Color(0xFF0C4261).withValues(alpha: 0.06),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-          ),
-          child: Icon(icon, size: 20, color: iconColor ?? p.accent),
+    final radius = BorderRadius.circular(14);
+    final inner = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: p.useLiquidGlass
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.lerp(
+                    p.glassBg,
+                    p.glassHighlight,
+                    p.isDark ? 0.12 : 0.35,
+                  )!,
+                  p.glassBg,
+                ],
+              )
+            : null,
+        color: p.useLiquidGlass ? null : p.cardBg,
+        border: Border.all(
+          color: p.useLiquidGlass && !p.isDark
+              ? Colors.white.withValues(alpha: 0.72)
+              : p.cardBorder,
+          width: 1,
         ),
+        boxShadow: p.isOled
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: p.isDark ? 0.25 : 0.06),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
+      child: Icon(icon, size: 20, color: iconColor ?? p.accent),
     );
+
+    final glass = p.useLiquidGlass
+        ? ClipRRect(
+            borderRadius: radius,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: inner,
+            ),
+          )
+        : inner;
+
+    final btn = LiquidSpringPressable(
+      onTap: onTap,
+      pressedScale: 0.91,
+      child: glass,
+    );
+
     if (tooltip != null) {
-      return Tooltip(message: tooltip, child: button);
+      return Tooltip(message: tooltip, child: btn);
     }
-    return button;
+    return btn;
   }
 }
 

@@ -4,6 +4,7 @@ import 'package:math_sprint/domain/models/exercise_mode.dart';
 import 'package:math_sprint/domain/models/exercise_settings.dart';
 import 'package:math_sprint/ui/core/l10n/app_strings.dart';
 import 'package:math_sprint/ui/core/theme/app_theme.dart';
+import 'package:math_sprint/ui/core/widgets/liquid_glass.dart';
 
 class ExerciseSettingsSheet extends StatefulWidget {
   const ExerciseSettingsSheet({
@@ -42,8 +43,14 @@ class _ExerciseSettingsSheetState extends State<ExerciseSettingsSheet> {
 
     return Container(
       decoration: BoxDecoration(
-        color: p.scaffoldBg,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        color: p.isOled ? const Color(0xFF07090D) : p.scaffoldBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+        border: Border(
+          top: BorderSide(
+            color: p.useLiquidGlass ? p.glassHighlight : p.cardBorder,
+            width: 1,
+          ),
+        ),
       ),
       child: SafeArea(
         top: false,
@@ -289,43 +296,34 @@ class _OptionPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return Material(
-      color: selected ? p.accent : p.cardBg,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: selected ? null : Border.all(color: p.cardBorder, width: 1),
-          ),
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (icon != null) ...[
-                    Icon(
-                      icon,
-                      size: 18,
-                      color: selected ? p.onAccent : p.accent,
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: selected ? p.onAccent : p.accent,
-                    ),
-                  ),
+    return LiquidSpringPressable(
+      pressedScale: 0.95,
+      onTap: onTap,
+      child: LiquidGlassSurface(
+        borderRadius: 16,
+        blurSigma: 12,
+        tintColor: selected ? p.accent : null,
+        borderColor: selected ? Colors.white.withValues(alpha: 0.24) : null,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 18, color: selected ? p.onAccent : p.accent),
+                  const SizedBox(width: 6),
                 ],
-              ),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? p.onAccent : p.accent,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

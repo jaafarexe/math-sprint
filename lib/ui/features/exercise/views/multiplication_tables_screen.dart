@@ -4,6 +4,7 @@ import 'package:math_sprint/domain/models/exercise_mode.dart';
 import 'package:math_sprint/domain/models/exercise_settings.dart';
 import 'package:math_sprint/ui/core/theme/app_theme.dart';
 import 'package:math_sprint/ui/core/widgets/glass_icon_button.dart';
+import 'package:math_sprint/ui/core/widgets/liquid_glass.dart';
 import 'package:math_sprint/ui/features/exercise/views/arena_screen.dart';
 import 'package:math_sprint/ui/features/home/view_models/home_view_model.dart';
 
@@ -49,123 +50,124 @@ class _MultiplicationTablesScreenState
 
         return Scaffold(
           backgroundColor: p.scaffoldBg,
-          body: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 680),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
-                      child: Row(
-                        children: [
-                          SoftBackButton(
-                            onTap: () => Navigator.of(context).pop(),
-                            tooltip: s.back,
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  s.tablesTitle,
-                                  style: TextStyle(
-                                    fontSize: 21,
-                                    fontWeight: FontWeight.w800,
-                                    color: p.accent,
-                                  ),
-                                ),
-                                Text(
-                                  s.tablesSubtitle,
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    color: p.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          // Toggle x12 / x20
-                          SegmentedButton<int>(
-                            segments: const [
-                              ButtonSegment(value: 12, label: Text('×12')),
-                              ButtonSegment(value: 20, label: Text('×20')),
-                            ],
-                            selected: {_maxFactor},
-                            showSelectedIcon: false,
-                            style: SegmentedButton.styleFrom(
-                              selectedBackgroundColor: p.accent,
-                              selectedForegroundColor: p.onAccent,
-                              visualDensity: VisualDensity.compact,
-                            ),
-                            onSelectionChanged: (val) =>
-                                setState(() => _maxFactor = val.first),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Range Filter Chips
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
+          body: LiquidAmbientBackdrop(
+            child: SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 680),
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
+                        child: Row(
                           children: [
-                            for (var idx = 0; idx < rangeLabels.length; idx++)
-                              ChoiceChip(
-                                label: Text(rangeLabels[idx]),
-                                selected: _selectedRangeIndex == idx,
-                                selectedColor: p.accent,
-                                backgroundColor: p.cardBg,
-                                labelStyle: TextStyle(
-                                  color: _selectedRangeIndex == idx
-                                      ? p.onAccent
-                                      : p.textPrimary,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 12.5,
-                                ),
-                                side: BorderSide(color: p.cardBorder),
-                                onSelected: (_) =>
-                                    setState(() => _selectedRangeIndex = idx),
+                            SoftBackButton(
+                              onTap: () => Navigator.of(context).pop(),
+                              tooltip: s.back,
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    s.tablesTitle,
+                                    style: TextStyle(
+                                      fontSize: 21,
+                                      fontWeight: FontWeight.w800,
+                                      color: p.textPrimary,
+                                      letterSpacing: -0.4,
+                                    ),
+                                  ),
+                                  Text(
+                                    s.tablesSubtitle,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: p.textSecondary,
+                                    ),
+                                  ),
+                                ],
                               ),
+                            ),
+                            // Toggle x12 / x20
+                            SegmentedButton<int>(
+                              segments: const [
+                                ButtonSegment(value: 12, label: Text('×12')),
+                                ButtonSegment(value: 20, label: Text('×20')),
+                              ],
+                              selected: {_maxFactor},
+                              showSelectedIcon: false,
+                              style: SegmentedButton.styleFrom(
+                                selectedBackgroundColor: p.accent,
+                                selectedForegroundColor: p.onAccent,
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              onSelectionChanged: (val) =>
+                                  setState(() => _maxFactor = val.first),
+                            ),
                           ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
 
-                    // Grid of Tables 1..50
-                    Expanded(
-                      child: GridView.builder(
-                        padding: const EdgeInsets.fromLTRB(18, 4, 18, 16),
-                        gridDelegate:
-                            const SliverGridDelegateWithMaxCrossAxisExtent(
-                              maxCrossAxisExtent: 112,
-                              mainAxisSpacing: 10,
-                              crossAxisSpacing: 10,
-                              childAspectRatio: 1.08,
-                            ),
-                        itemCount: tables.length,
-                        itemBuilder: (context, index) {
-                          final t = tables[index];
-                          final isMastered = mastered.contains(t);
-                          return Material(
-                            color: isMastered ? p.accent : p.cardBg,
-                            borderRadius: BorderRadius.circular(18),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(18),
-                              onTap: () => _openTableStudySheet(context, t),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(18),
-                                  border: isMastered
-                                      ? null
-                                      : Border.all(color: p.cardBorder),
+                      // Range Filter Chips
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: [
+                              for (var idx = 0; idx < rangeLabels.length; idx++)
+                                ChoiceChip(
+                                  label: Text(rangeLabels[idx]),
+                                  selected: _selectedRangeIndex == idx,
+                                  selectedColor: p.accent,
+                                  backgroundColor: p.useLiquidGlass
+                                      ? p.glassBg
+                                      : p.cardBg,
+                                  labelStyle: TextStyle(
+                                    color: _selectedRangeIndex == idx
+                                        ? p.onAccent
+                                        : p.textPrimary,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12.5,
+                                  ),
+                                  side: BorderSide(color: p.cardBorder),
+                                  onSelected: (_) =>
+                                      setState(() => _selectedRangeIndex = idx),
                                 ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+
+                      // Grid of Tables 1..50
+                      Expanded(
+                        child: GridView.builder(
+                          padding: const EdgeInsets.fromLTRB(18, 4, 18, 16),
+                          gridDelegate:
+                              const SliverGridDelegateWithMaxCrossAxisExtent(
+                                maxCrossAxisExtent: 112,
+                                mainAxisSpacing: 10,
+                                crossAxisSpacing: 10,
+                                childAspectRatio: 1.08,
+                              ),
+                          itemCount: tables.length,
+                          itemBuilder: (context, index) {
+                            final t = tables[index];
+                            final isMastered = mastered.contains(t);
+                            return LiquidSpringPressable(
+                              pressedScale: 0.94,
+                              onTap: () => _openTableStudySheet(context, t),
+                              child: LiquidGlassSurface(
+                                borderRadius: 19,
+                                blurSigma: 12,
+                                tintColor: isMastered ? p.accent : null,
+                                borderColor: isMastered
+                                    ? Colors.white.withValues(alpha: 0.25)
+                                    : null,
                                 child: Stack(
                                   children: [
                                     if (isMastered)
@@ -190,6 +192,9 @@ class _MultiplicationTablesScreenState
                                               color: isMastered
                                                   ? p.onAccent
                                                   : p.accent,
+                                              fontFeatures: const [
+                                                FontFeature.tabularFigures(),
+                                              ],
                                             ),
                                           ),
                                           Text(
@@ -210,49 +215,49 @@ class _MultiplicationTablesScreenState
                                   ],
                                 ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
-                    ),
 
-                    // Practice Range CTA
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 6, 18, 18),
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: p.heroBg,
-                          foregroundColor: p.onHero,
-                          minimumSize: const Size.fromHeight(54),
-                          shape: const StadiumBorder(),
-                        ),
-                        icon: const Icon(Icons.play_arrow_rounded),
-                        label: Text(
-                          '${s.drillMode} (${rangeLabels[_selectedRangeIndex]})',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
+                      // Practice Range CTA
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 6, 18, 18),
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: p.heroBg,
+                            foregroundColor: p.onHero,
+                            minimumSize: const Size.fromHeight(54),
+                            shape: const StadiumBorder(),
                           ),
-                        ),
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => ArenaScreen(
-                                modeId: ExerciseModeId.tables,
-                                homeViewModel: widget.homeViewModel,
-                                overrideSettings: const ExerciseSettings(
-                                  questionCount: 20,
-                                ),
-                                tableMin: minT,
-                                tableMax: maxT,
-                                tableMaxFactor: _maxFactor,
-                              ),
+                          icon: const Icon(Icons.play_arrow_rounded),
+                          label: Text(
+                            '${s.drillMode} (${rangeLabels[_selectedRangeIndex]})',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
                             ),
-                          );
-                        },
+                          ),
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => ArenaScreen(
+                                  modeId: ExerciseModeId.tables,
+                                  homeViewModel: widget.homeViewModel,
+                                  overrideSettings: const ExerciseSettings(
+                                    questionCount: 20,
+                                  ),
+                                  tableMin: minT,
+                                  tableMax: maxT,
+                                  tableMaxFactor: _maxFactor,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -308,8 +313,13 @@ class _SingleTableSheetState extends State<_SingleTableSheet> {
         maxHeight: MediaQuery.sizeOf(context).height * 0.85,
       ),
       decoration: BoxDecoration(
-        color: p.scaffoldBg,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        color: p.isOled ? const Color(0xFF07090D) : p.scaffoldBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+        border: Border(
+          top: BorderSide(
+            color: p.useLiquidGlass ? p.glassHighlight : p.cardBorder,
+          ),
+        ),
       ),
       child: SafeArea(
         top: false,

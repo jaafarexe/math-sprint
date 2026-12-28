@@ -10,8 +10,7 @@ class AppStrings {
 
   bool get isArabic => locale == AppLocaleCode.ar;
 
-  String get appTitle => isArabic ? 'سباق الحساب' : 'Math Sprint';
-  String get proUnlockedBadge => isArabic ? 'PRO مفتوح' : 'PRO Unlocked';
+  String get appTitle => 'Jaafarmath';
   String get settings => isArabic ? 'الإعدادات' : 'Settings';
   String get seeAll => isArabic ? 'عرض الكل' : 'See all';
   String get start => isArabic ? 'ابدأ' : 'Start';
@@ -221,38 +220,64 @@ class AppStrings {
   String get phoneKeypad => isArabic ? 'هاتف (1-2-3)' : 'Phone (1-2-3)';
   String get calculatorKeypad =>
       isArabic ? 'آلة حاسبة (7-8-9)' : 'Calculator (7-8-9)';
-  String get reminders => isArabic ? 'التذكيرات' : 'Reminders';
+  String get reminders => isArabic ? 'التذكيرات الذكية' : 'Smart Reminders';
   String get remindersOff => isArabic ? 'متوقف' : 'Off';
   String get dailyReminderTitle =>
-      isArabic ? 'تذكير التدريب اليومي' : 'Daily Practice Reminder';
+      isArabic ? 'Jaafarmath · خطتك اليومية' : 'Jaafarmath · Daily Plan';
   String get dailyReminderBody => isArabic
       ? 'حان وقت تمرين الحساب الذهني للحفاظ على سلسلتك!'
-      : 'Time for your daily mental math sprint!';
+      : 'Time for your daily mental math session!';
+  String get planAwareReminderLabel =>
+      isArabic ? 'تذكير حسب يوم الخطة' : 'Use 30-day plan details';
+  String get followUpReminderLabel =>
+      isArabic ? 'تكرار التذكير عند عدم الالتزام' : 'Follow up if skipped';
+  String get followUpReminderDesc => isArabic
+      ? 'يعيد تذكيرك تلقائياً إذا لم تكمل تمرين اليوم'
+      : 'Sends one gentle follow-up if you miss today’s workout';
+  String followUpHoursLabel(int h) => isArabic ? 'بعد $h ساعات' : 'After ${h}h';
 
-  String get appearanceSection => isArabic ? 'المظهر' : 'Appearance';
-  String get theme => isArabic ? 'الثيم' : 'Theme';
+  String get appearanceSection => isArabic ? 'المظهر والفخامة' : 'Appearance';
+  String get theme => isArabic ? 'استوديو الثيمات' : 'Theme Studio';
+  String get themeColorLabel => isArabic ? 'اللون الفاخر' : 'Finish';
+  String get lightModeLabel => isArabic ? 'نهاري' : 'Light';
+  String get darkModeLabel => isArabic ? 'داكن' : 'Dark';
+  String get standardSurfaceLabel => isArabic ? 'عادي' : 'Standard';
+  String get oledSurfaceLabel => isArabic ? 'OLED' : 'OLED';
+  String get liquidGlassLabel =>
+      isArabic ? 'الزجاج السائل (Liquid Glass)' : 'Liquid Glass';
+  String get liquidGlassDesc => isArabic
+      ? 'شفافية ضبابية وانعكاسات ضوء ناعمة'
+      : 'Frosted translucency & specular edge highlights';
+  String get previewSoundLabel =>
+      isArabic ? 'تجربة صوت الزجاج السائل' : 'Preview Liquid Glass Chime';
   String get language => isArabic ? 'اللغة' : 'Language';
   String get arabicLabel => 'العربية';
   String get englishLabel => 'English';
 
-  String themeName(AppThemeId id) {
-    return switch (id) {
-      AppThemeId.oceanBlue => isArabic ? 'أزرق محيطي' : 'Ocean Blue',
-      AppThemeId.midnightDark => isArabic ? 'ليلي داكن' : 'Midnight Dark',
-      AppThemeId.oledBlack => isArabic ? 'أسود OLED' : 'Pure OLED',
-      AppThemeId.emeraldFocus => isArabic ? 'زمردي هادئ' : 'Emerald Focus',
-      AppThemeId.royalIndigo => isArabic ? 'نيلي ملكي' : 'Royal Indigo',
-      AppThemeId.warmSunset => isArabic ? 'غروب دافئ' : 'Warm Sunset',
+  String themeColorName(AppThemeColor color) {
+    return switch (color) {
+      AppThemeColor.oceanicBlue => isArabic ? 'المحيطي' : 'Oceanic',
+      AppThemeColor.blackTitanium =>
+        isArabic ? 'تيتانيوم أسود' : 'Black Titanium',
+      AppThemeColor.naturalTitanium =>
+        isArabic ? 'تيتانيوم طبيعي' : 'Natural Titanium',
+      AppThemeColor.desertTitanium =>
+        isArabic ? 'تيتانيوم صحراوي' : 'Desert Titanium',
+      AppThemeColor.emeraldForest => isArabic ? 'زمردي فاخر' : 'Emerald',
+      AppThemeColor.royalIndigo => isArabic ? 'نيلي ملكي' : 'Royal Indigo',
+      AppThemeColor.sunsetAmber => isArabic ? 'كهرماني دافئ' : 'Sunset Amber',
+      AppThemeColor.roseQuartz => isArabic ? 'كوارتز وردي' : 'Rose Quartz',
     };
   }
 
-  String get proAndDataSection =>
-      isArabic ? 'المزايا الكاملة والبيانات' : 'Pro Features & Data';
-  String get allProActive =>
-      isArabic ? 'جميع مزايا PRO مفعّلة' : 'All PRO features unlocked';
-  String get allProActiveDesc => isArabic
-      ? 'بدون إعلانات · جميع الثيمات · جداول 1–50 · وضع الذاكرة والمخصص'
-      : 'Ad-free · All themes · Tables 1–50 · Memory & Custom modes';
+  String currentThemeSummary(AppSettings s) {
+    final mode = s.isDark ? darkModeLabel : lightModeLabel;
+    final surf = s.isOled ? ' · OLED' : '';
+    return '${themeColorName(s.themeColor)} · $mode$surf';
+  }
+
+  String get dataAndProgressSection =>
+      isArabic ? 'الإحصائيات والبيانات' : 'Data & Progress';
   String get overallStats =>
       isArabic ? 'الإحصائيات الشاملة' : 'Overall Statistics';
   String get resetStats =>

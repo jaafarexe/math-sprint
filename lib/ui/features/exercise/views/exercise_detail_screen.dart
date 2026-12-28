@@ -6,6 +6,7 @@ import 'package:math_sprint/domain/models/workout_run.dart';
 import 'package:math_sprint/ui/core/l10n/app_strings.dart';
 import 'package:math_sprint/ui/core/theme/app_theme.dart';
 import 'package:math_sprint/ui/core/widgets/glass_icon_button.dart';
+import 'package:math_sprint/ui/core/widgets/liquid_glass.dart';
 import 'package:math_sprint/ui/core/widgets/progress_spline_chart.dart';
 import 'package:math_sprint/ui/features/exercise/views/arena_screen.dart';
 import 'package:math_sprint/ui/features/exercise/views/exercise_settings_sheet.dart';
@@ -56,233 +57,235 @@ class ExerciseDetailScreen extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: p.scaffoldBg,
-          body: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 620),
-                child: Column(
-                  children: [
-                    // Header matching Screenshot 2
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SoftBackButton(
-                            onTap: () => Navigator.of(context).pop(),
-                            tooltip: s.back,
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  s.modeTitle(modeId),
-                                  style: TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w800,
-                                    color: p.accent,
-                                  ),
-                                ),
-                                const SizedBox(height: 3),
-                                InkWell(
-                                  onTap: meta.supportsDifficultySettings
-                                      ? () => _openSettings(context, settings)
-                                      : null,
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 2,
+          body: LiquidAmbientBackdrop(
+            child: SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 620),
+                  child: Column(
+                    children: [
+                      // Header matching Screenshot 2
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SoftBackButton(
+                              onTap: () => Navigator.of(context).pop(),
+                              tooltip: s.back,
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    s.modeTitle(modeId),
+                                    style: TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w800,
+                                      color: p.accent,
                                     ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Flexible(
-                                          child: Text(
-                                            subtitle,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
-                                              color: p.heroBg.withValues(
-                                                alpha: p.isDark ? 0.95 : 0.85,
+                                  ),
+                                  const SizedBox(height: 3),
+                                  InkWell(
+                                    onTap: meta.supportsDifficultySettings
+                                        ? () => _openSettings(context, settings)
+                                        : null,
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 2,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              subtitle,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w600,
+                                                color: p.heroBg.withValues(
+                                                  alpha: p.isDark ? 0.95 : 0.85,
+                                                ),
                                               ),
                                             ),
                                           ),
-                                        ),
-                                        if (meta
-                                            .supportsDifficultySettings) ...[
-                                          const SizedBox(width: 3),
-                                          Icon(
-                                            Icons.keyboard_arrow_down_rounded,
-                                            size: 17,
-                                            color: p.accent,
-                                          ),
+                                          if (meta
+                                              .supportsDifficultySettings) ...[
+                                            const SizedBox(width: 3),
+                                            Icon(
+                                              Icons.keyboard_arrow_down_rounded,
+                                              size: 17,
+                                              color: p.accent,
+                                            ),
+                                          ],
                                         ],
-                                      ],
+                                      ),
                                     ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (meta.supportsDifficultySettings)
+                              SoftSquareButton(
+                                icon: Icons.tune_rounded,
+                                onTap: () => _openSettings(context, settings),
+                                tooltip: s.exerciseSettings,
+                              ),
+                          ],
+                        ),
+                      ),
+
+                      Expanded(
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+                          children: [
+                            // Progress Chart Card
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  s.progress,
+                                  style: TextStyle(
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: p.textPrimary,
+                                  ),
+                                ),
+                                Text(
+                                  s.last10Runs,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: p.accent,
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                          if (meta.supportsDifficultySettings)
-                            SoftSquareButton(
-                              icon: Icons.tune_rounded,
-                              onTap: () => _openSettings(context, settings),
-                              tooltip: s.exerciseSettings,
-                            ),
-                        ],
-                      ),
-                    ),
-
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
-                        children: [
-                          // Progress Chart Card
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                s.progress,
-                                style: TextStyle(
-                                  fontSize: 15.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: p.textPrimary,
+                            const SizedBox(height: 10),
+                            _ElevatedSectionCard(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 12,
+                                ),
+                                child: ProgressSplineChart(
+                                  runs: runsToDisplay,
+                                  strings: s,
                                 ),
                               ),
-                              Text(
-                                s.last10Runs,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: p.accent,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          _ElevatedSectionCard(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 12,
-                              ),
-                              child: ProgressSplineChart(
-                                runs: runsToDisplay,
-                                strings: s,
-                              ),
                             ),
-                          ),
 
-                          const SizedBox(height: 20),
-                          Text(
-                            s.bestTimes,
-                            style: TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w700,
-                              color: p.textPrimary,
+                            const SizedBox(height: 20),
+                            Text(
+                              s.bestTimes,
+                              style: TextStyle(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w700,
+                                color: p.textPrimary,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          _ElevatedSectionCard(
-                            child: topRuns.isEmpty
-                                ? _EmptyRunsHint(text: s.noRunsYet)
-                                : Column(
-                                    children: [
-                                      for (
-                                        var i = 0;
-                                        i < topRuns.length;
-                                        i++
-                                      ) ...[
-                                        if (i > 0)
-                                          Divider(
-                                            height: 1,
-                                            indent: 58,
-                                            color: p.cardBorder,
+                            const SizedBox(height: 10),
+                            _ElevatedSectionCard(
+                              child: topRuns.isEmpty
+                                  ? _EmptyRunsHint(text: s.noRunsYet)
+                                  : Column(
+                                      children: [
+                                        for (
+                                          var i = 0;
+                                          i < topRuns.length;
+                                          i++
+                                        ) ...[
+                                          if (i > 0)
+                                            Divider(
+                                              height: 1,
+                                              indent: 58,
+                                              color: p.cardBorder,
+                                            ),
+                                          _BestTimeRow(
+                                            rank: i + 1,
+                                            run: topRuns[i],
+                                            strings: s,
                                           ),
-                                        _BestTimeRow(
-                                          rank: i + 1,
-                                          run: topRuns[i],
-                                          strings: s,
-                                        ),
+                                        ],
                                       ],
-                                    ],
-                                  ),
-                          ),
+                                    ),
+                            ),
 
-                          const SizedBox(height: 20),
-                          Text(
-                            s.recent,
-                            style: TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w700,
-                              color: p.textPrimary,
+                            const SizedBox(height: 20),
+                            Text(
+                              s.recent,
+                              style: TextStyle(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w700,
+                                color: p.textPrimary,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          _ElevatedSectionCard(
-                            child: recentRuns.isEmpty
-                                ? _EmptyRunsHint(text: s.noRunsYet)
-                                : Column(
-                                    children: [
-                                      for (
-                                        var i = 0;
-                                        i < recentRuns.length;
-                                        i++
-                                      ) ...[
-                                        if (i > 0)
-                                          Divider(
-                                            height: 1,
-                                            indent: 58,
-                                            color: p.cardBorder,
+                            const SizedBox(height: 10),
+                            _ElevatedSectionCard(
+                              child: recentRuns.isEmpty
+                                  ? _EmptyRunsHint(text: s.noRunsYet)
+                                  : Column(
+                                      children: [
+                                        for (
+                                          var i = 0;
+                                          i < recentRuns.length;
+                                          i++
+                                        ) ...[
+                                          if (i > 0)
+                                            Divider(
+                                              height: 1,
+                                              indent: 58,
+                                              color: p.cardBorder,
+                                            ),
+                                          _RecentRunRow(
+                                            run: recentRuns[i],
+                                            previousRun:
+                                                i + 1 < runsToDisplay.length
+                                                ? runsToDisplay[i + 1]
+                                                : null,
+                                            strings: s,
                                           ),
-                                        _RecentRunRow(
-                                          run: recentRuns[i],
-                                          previousRun:
-                                              i + 1 < runsToDisplay.length
-                                              ? runsToDisplay[i + 1]
-                                              : null,
-                                          strings: s,
-                                        ),
+                                        ],
                                       ],
-                                    ],
-                                  ),
-                          ),
-                        ],
+                                    ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
 
-                    // Sticky Start CTA Button matching Screenshot 2
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: p.accent,
-                          foregroundColor: p.onAccent,
-                          minimumSize: const Size.fromHeight(54),
-                          shape: const StadiumBorder(),
-                        ),
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => ArenaScreen(
-                              modeId: modeId,
-                              homeViewModel: homeViewModel,
+                      // Sticky Start CTA Button matching Screenshot 2
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: p.accent,
+                            foregroundColor: p.onAccent,
+                            minimumSize: const Size.fromHeight(54),
+                            shape: const StadiumBorder(),
+                          ),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => ArenaScreen(
+                                modeId: modeId,
+                                homeViewModel: homeViewModel,
+                              ),
                             ),
                           ),
-                        ),
-                        child: Text(
-                          s.start,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
+                          child: Text(
+                            s.start,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -330,24 +333,7 @@ class _ElevatedSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    return Container(
-      decoration: BoxDecoration(
-        color: p.cardBg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: p.cardBorder),
-        boxShadow: p.isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: const Color(0xFF0C4261).withValues(alpha: 0.04),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-      ),
-      child: child,
-    );
+    return LiquidGlassSurface(borderRadius: 22, blurSigma: 16, child: child);
   }
 }
 

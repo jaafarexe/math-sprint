@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -5,16 +6,27 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:math_sprint/data/repositories/workout_repository.dart';
 import 'package:math_sprint/data/services/local_storage_service.dart';
 import 'package:math_sprint/data/services/native_feedback_service.dart';
+import 'package:math_sprint/domain/models/app_settings.dart';
 import 'package:math_sprint/main.dart';
 import 'package:math_sprint/ui/features/home/view_models/home_view_model.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('com.mathsprint/audio'),
+      (_) async => null,
+    );
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('com.mathsprint/reminders'),
+      (_) async => true,
+    );
   });
 
   testWidgets(
-    'Renders Arabic home, switches language & theme, configures Addition, and launches Arena',
+    'Renders Jaafarmath Arabic home without PRO, configures Theme Studio & Smart Reminders, switches language, and launches Arena',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(412, 915);
       tester.view.devicePixelRatio = 1.0;
@@ -30,8 +42,9 @@ void main() {
       await tester.pumpWidget(MathSprintApp(homeViewModel: vm));
       await tester.pumpAndSettle();
 
-      // Default Arabic UI
-      expect(find.text('سباق الحساب'), findsOneWidget);
+      // Default Arabic UI — Jaafarmath brand & zero PRO labels
+      expect(find.text('Jaafarmath'), findsOneWidget);
+      expect(find.textContaining('PRO'), findsNothing);
       expect(find.text('التدريب اليومي'), findsOneWidget);
       expect(find.text('الأساسيات'), findsOneWidget);
       expect(find.text('الجمع'), findsOneWidget);
@@ -64,12 +77,49 @@ void main() {
       await tester.tap(find.byIcon(Icons.chevron_right_rounded));
       await tester.pumpAndSettle();
 
-      // Open Settings
+      // Open Settings — verify zero PRO wording
       await tester.tap(find.byIcon(Icons.settings_rounded));
       await tester.pumpAndSettle();
       expect(find.text('الإعدادات'), findsOneWidget);
+      expect(find.textContaining('PRO'), findsNothing);
 
-      // Switch Language to English
+      // Open Theme Studio & pick Black Titanium + Dark + OLED
+      await tester.tap(find.text('استوديو الثيمات'));
+      await tester.pumpAndSettle();
+      expect(find.text('تيتانيوم أسود'), findsOneWidget);
+      await tester.tap(find.text('داكن'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OLED'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('تيتانيوم أسود'));
+      await tester.tap(find.text('تيتانيوم أسود'));
+      await tester.pumpAndSettle();
+
+      expect(vm.appSettings.themeColor, AppThemeColor.blackTitanium);
+      expect(vm.appSettings.isDark, isTrue);
+      expect(vm.appSettings.isOled, isTrue);
+
+      // Close Theme Studio sheet using its Done button
+      await tester.ensureVisible(find.text('تم'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('تم'));
+      await tester.pumpAndSettle();
+
+      // Open Smart Reminders sheet & verify plan-aware + follow-up options
+      await tester.ensureVisible(find.text('التذكيرات الذكية'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('التذكيرات الذكية'));
+      await tester.pumpAndSettle();
+      expect(find.text('تذكير حسب يوم الخطة'), findsOneWidget);
+      expect(find.text('تكرار التذكير عند عدم الالتزام'), findsOneWidget);
+      await tester.ensureVisible(find.text('تم'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('تم'));
+      await tester.pumpAndSettle();
+
+      // Switch Language to English (scroll Settings ListView back up first)
+      await tester.drag(find.byType(ListView).last, const Offset(0, 500));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('اللغة'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('اللغة'));
@@ -78,12 +128,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Settings'), findsOneWidget);
+      expect(find.textContaining('PRO'), findsNothing);
 
       // Return to Home
       await tester.tap(find.byIcon(Icons.chevron_left_rounded));
       await tester.pumpAndSettle();
 
-      expect(find.text('Math Sprint'), findsOneWidget);
+      expect(find.text('Jaafarmath'), findsOneWidget);
+      expect(find.textContaining('PRO'), findsNothing);
       expect(find.text('Addition'), findsOneWidget);
 
       // Open Addition Detail

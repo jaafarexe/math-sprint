@@ -6,10 +6,8 @@ import 'package:math_sprint/domain/models/skill_node.dart';
 import 'package:math_sprint/domain/models/training_plan.dart';
 
 class AdaptiveQuestionBuilder {
-  AdaptiveQuestionBuilder({
-    required this._engine,
-    Random? random,
-  }) : _rng = random ?? Random();
+  AdaptiveQuestionBuilder({required this._engine, Random? random})
+    : _rng = random ?? Random();
 
   final AdaptiveTrainingEngine _engine;
   final Random _rng;

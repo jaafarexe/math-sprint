@@ -521,7 +521,7 @@ class TrainingPlanCatalog {
       dayNumber: 27,
       weekNumber: 4,
       titleAr: 'سباق الاحتراف: دقة عالية',
-      titleEn: 'Pro Accuracy Sprint',
+      titleEn: 'Precision Accuracy Sprint',
       focusAr: 'الحفاظ على 94%+ دقة عند سرعة متقدمة',
       focusEn: 'Hold 94%+ accuracy at advanced sprint pace',
       questionCount: 45,

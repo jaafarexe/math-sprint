@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/models/exercise_mode.dart';
-import '../theme/app_theme.dart';
+import 'package:math_sprint/domain/models/exercise_mode.dart';
+import 'package:math_sprint/ui/core/theme/app_theme.dart';
+import 'package:math_sprint/ui/core/widgets/liquid_glass.dart';
 
 class ModeTile extends StatelessWidget {
   const ModeTile({
@@ -23,58 +24,88 @@ class ModeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final isSolid = meta.isSolidAccentTile;
-    final bgColor = isSolid ? p.accent : p.cardBg;
     final fgColor = isSolid ? p.onAccent : p.accent;
     final labelColor = isSolid ? p.onAccent : p.textPrimary;
 
-    return Material(
-      color: bgColor,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          width: width,
-          height: height,
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: isSolid ? null : Border.all(color: p.cardBorder, width: 1),
-            boxShadow: p.isDark
-                ? null
-                : [
-                    BoxShadow(
-                      color: (isSolid ? p.accent : const Color(0xFF0C4261))
-                          .withValues(alpha: isSolid ? 0.22 : 0.05),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
+    final solidTop = Color.lerp(p.accent, Colors.white, 0.16)!;
+    final solidBottom = Color.lerp(p.accent, Colors.black, 0.10)!;
+
+    return LiquidSpringPressable(
+      onTap: onTap,
+      pressedScale: 0.94,
+      child: Container(
+        width: width,
+        height: height,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(21),
+          gradient: isSolid
+              ? LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [solidTop, p.accent, solidBottom],
+                )
+              : (p.useLiquidGlass
+                    ? LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color.lerp(
+                            p.glassBg,
+                            p.glassHighlight,
+                            p.isDark ? 0.10 : 0.35,
+                          )!,
+                          p.glassBg,
+                        ],
+                      )
+                    : null),
+          color: (!isSolid && !p.useLiquidGlass) ? p.cardBg : null,
+          border: Border.all(
+            color: isSolid
+                ? Colors.white.withValues(alpha: p.isDark ? 0.22 : 0.30)
+                : (p.useLiquidGlass && !p.isDark
+                      ? Colors.white.withValues(alpha: 0.78)
+                      : p.cardBorder),
+            width: 1,
+          ),
+          boxShadow: p.isOled
+              ? null
+              : [
+                  BoxShadow(
+                    color: (isSolid ? p.accent : Colors.black).withValues(
+                      alpha: isSolid
+                          ? (p.isDark ? 0.32 : 0.26)
+                          : (p.isDark ? 0.24 : 0.055),
                     ),
-                  ],
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Center(
-                  child: _ModeGraphic(modeId: meta.id, color: fgColor),
-                ),
-              ),
-              const SizedBox(height: 6),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: labelColor,
+                    blurRadius: isSolid ? 16 : 12,
+                    offset: Offset(0, isSolid ? 6 : 4),
                   ),
+                ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Center(
+                child: _ModeGraphic(modeId: meta.id, color: fgColor),
+              ),
+            ),
+            const SizedBox(height: 6),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                title,
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12.2,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.1,
+                  color: labelColor,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

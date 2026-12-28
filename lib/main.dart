@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'data/repositories/workout_repository.dart';
-import 'data/services/local_storage_service.dart';
-import 'data/services/native_feedback_service.dart';
-import 'domain/models/app_settings.dart';
-import 'ui/core/theme/app_theme.dart';
-import 'ui/features/home/view_models/home_view_model.dart';
-import 'ui/features/home/views/home_screen.dart';
+import 'package:math_sprint/data/repositories/workout_repository.dart';
+import 'package:math_sprint/data/services/local_storage_service.dart';
+import 'package:math_sprint/data/services/native_feedback_service.dart';
+import 'package:math_sprint/domain/models/app_settings.dart';
+import 'package:math_sprint/ui/core/theme/app_theme.dart';
+import 'package:math_sprint/ui/features/home/view_models/home_view_model.dart';
+import 'package:math_sprint/ui/features/home/views/home_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,7 +41,7 @@ class MathSprintApp extends StatelessWidget {
           locale: locale,
           supportedLocales: const [Locale('ar'), Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          theme: AppThemes.buildTheme(settings.themeId),
+          theme: AppThemes.buildTheme(settings),
           home: HomeScreen(viewModel: homeViewModel),
         );
       },

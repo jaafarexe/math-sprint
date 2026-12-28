@@ -50,6 +50,9 @@ class HomeViewModel extends ChangeNotifier {
     _adaptiveProfile = await _repository.loadAdaptiveProfile();
     _isLoaded = true;
     notifyListeners();
+    if (_appSettings.reminderEnabled) {
+      await _syncPlanReminder();
+    }
   }
 
   ExerciseSettings settingsFor(ExerciseModeId modeId) {
@@ -88,6 +91,17 @@ class HomeViewModel extends ChangeNotifier {
 
   Future<void> setSoundsEnabled(bool enabled) async {
     await updateAppSettings(_appSettings.copyWith(soundsEnabled: enabled));
+    if (enabled) {
+      await _feedback.playSound(SoundEffectType.correct, enabled: true);
+    }
+  }
+
+  Future<void> previewLiquidSound() async {
+    _feedback.triggerHaptic(
+      SoundEffectType.correct,
+      enabled: _appSettings.hapticsEnabled,
+    );
+    await _feedback.playSound(SoundEffectType.finish, enabled: true);
   }
 
   Future<void> setHapticsEnabled(bool enabled) async {
@@ -106,22 +120,31 @@ class HomeViewModel extends ChangeNotifier {
     await updateAppSettings(
       _appSettings.copyWith(latencyStrictness: strictness),
     );
+    if (_appSettings.reminderEnabled) {
+      await _syncPlanReminder();
+    }
   }
 
-  Future<void> setTheme(AppThemeId themeId) async {
-    await updateAppSettings(_appSettings.copyWith(themeId: themeId));
+  Future<void> setThemeColor(AppThemeColor color) async {
+    await updateAppSettings(_appSettings.copyWith(themeColor: color));
+  }
+
+  Future<void> setAppearanceMode(ThemeAppearanceMode mode) async {
+    await updateAppSettings(_appSettings.copyWith(appearanceMode: mode));
+  }
+
+  Future<void> setSurfaceMode(ThemeContrastSurface surface) async {
+    await updateAppSettings(_appSettings.copyWith(surfaceMode: surface));
+  }
+
+  Future<void> setLiquidGlassEnabled(bool enabled) async {
+    await updateAppSettings(_appSettings.copyWith(liquidGlassEnabled: enabled));
   }
 
   Future<void> setLocale(AppLocaleCode locale) async {
     await updateAppSettings(_appSettings.copyWith(locale: locale));
     if (_appSettings.reminderEnabled) {
-      final s = AppStrings(locale);
-      await _feedback.scheduleDailyReminder(
-        hour: _appSettings.reminderHour,
-        minute: _appSettings.reminderMinute,
-        title: s.dailyReminderTitle,
-        body: s.dailyReminderBody,
-      );
+      await _syncPlanReminder();
     }
   }
 
@@ -129,24 +152,65 @@ class HomeViewModel extends ChangeNotifier {
     required bool enabled,
     required int hour,
     required int minute,
+    required bool planAware,
+    required bool followUpEnabled,
+    required int followUpHours,
   }) async {
     await updateAppSettings(
       _appSettings.copyWith(
         reminderEnabled: enabled,
         reminderHour: hour,
         reminderMinute: minute,
+        reminderPlanAware: planAware,
+        reminderFollowUpEnabled: followUpEnabled,
+        reminderFollowUpHours: followUpHours,
       ),
     );
     if (enabled) {
-      await _feedback.scheduleDailyReminder(
-        hour: hour,
-        minute: minute,
-        title: strings.dailyReminderTitle,
-        body: strings.dailyReminderBody,
-      );
+      await _syncPlanReminder();
     } else {
       await _feedback.cancelDailyReminder();
     }
+  }
+
+  Future<void> _syncPlanReminder() async {
+    final s = strings;
+    final day = currentPlanDaySpec;
+    final targetSec =
+        (day.targetAvgMs * _appSettings.latencyStrictness.multiplier / 1000.0)
+            .toStringAsFixed(1);
+
+    final String title;
+    final String body;
+    final String followUpBody;
+
+    if (_appSettings.reminderPlanAware) {
+      title = s.isArabic
+          ? 'Jaafarmath · اليوم ${day.dayNumber}/30'
+          : 'Jaafarmath · Day ${day.dayNumber}/30';
+      body = s.isArabic
+          ? '${day.title(true)} · ${day.questionCount} سؤال · هدف $targetSecث'
+          : '${day.title(false)} · ${day.questionCount} Q · ≤${targetSec}s';
+      followUpBody = s.isArabic
+          ? 'لم تلتزم بعد بتمرين اليوم ${day.dayNumber}/30 — دقائق قليلة وتبقي سلسلتك مشتعلة!'
+          : 'Day ${day.dayNumber}/30 is still waiting — keep your streak alive!';
+    } else {
+      title = s.dailyReminderTitle;
+      body = s.dailyReminderBody;
+      followUpBody = s.isArabic
+          ? 'تذكير متابعة: لم تنجز تمرين الحساب الذهني اليوم بعد!'
+          : 'Gentle follow-up: you haven’t trained today yet!';
+    }
+
+    await _feedback.scheduleDailyReminder(
+      hour: _appSettings.reminderHour,
+      minute: _appSettings.reminderMinute,
+      title: title,
+      body: body,
+      followUpEnabled: _appSettings.reminderFollowUpEnabled,
+      followUpHours: _appSettings.reminderFollowUpHours,
+      followUpBody: followUpBody,
+    );
   }
 
   Future<void> markTableMastered(int table, bool mastered) async {
@@ -170,6 +234,11 @@ class HomeViewModel extends ChangeNotifier {
     if (run.modeId == ExerciseModeId.daily ||
         run.modeId == ExerciseModeId.dailyPlan) {
       await _recordDailyCompletion(run.completedAt);
+      // Cancel today's follow-up reminder and prep next day's plan text.
+      await _feedback.markPlanCompletedToday();
+      if (_appSettings.reminderEnabled) {
+        await _syncPlanReminder();
+      }
     } else {
       notifyListeners();
     }
@@ -219,6 +288,9 @@ class HomeViewModel extends ChangeNotifier {
         masteredTables: const <int>{},
       ),
     );
+    if (_appSettings.reminderEnabled) {
+      await _syncPlanReminder();
+    }
   }
 
   List<WorkoutRun> runsForMode(

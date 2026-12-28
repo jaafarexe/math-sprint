@@ -3,9 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:math_sprint/domain/models/app_settings.dart';
 import 'package:math_sprint/ui/core/theme/app_theme.dart';
 import 'package:math_sprint/ui/core/widgets/glass_icon_button.dart';
+import 'package:math_sprint/ui/core/widgets/liquid_glass.dart';
+import 'package:math_sprint/ui/features/analytics/views/adaptive_analytics_screen.dart';
 import 'package:math_sprint/ui/features/exercise/views/overall_stats_screen.dart';
 import 'package:math_sprint/ui/features/home/view_models/home_view_model.dart';
 import 'package:math_sprint/ui/features/settings/views/reminder_sheet.dart';
+import 'package:math_sprint/ui/features/settings/views/theme_studio_sheet.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.viewModel});
@@ -22,230 +25,216 @@ class SettingsScreen extends StatelessWidget {
         final settings = viewModel.appSettings;
 
         final reminderText = settings.reminderEnabled
-            ? '${settings.reminderHour.toString().padLeft(2, '0')}:${settings.reminderMinute.toString().padLeft(2, '0')}'
+            ? '${settings.reminderHour.toString().padLeft(2, '0')}:${settings.reminderMinute.toString().padLeft(2, '0')}${settings.reminderFollowUpEnabled ? ' ↻' : ''}'
             : s.remindersOff;
+
+        final (swatchTop, swatchBottom) = AppThemes.swatchColors(
+          settings.themeColor,
+        );
 
         return Scaffold(
           backgroundColor: p.scaffoldBg,
-          body: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 620),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
-                      child: Row(
-                        children: [
-                          SoftBackButton(
-                            onTap: () => Navigator.of(context).pop(),
-                            tooltip: s.back,
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Text(
-                              s.settings,
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w700,
-                                color: p.accent,
+          body: LiquidAmbientBackdrop(
+            child: SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 620),
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
+                        child: Row(
+                          children: [
+                            SoftBackButton(
+                              onTap: () => Navigator.of(context).pop(),
+                              tooltip: s.back,
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Text(
+                                s.settings,
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.4,
+                                  color: p.textPrimary,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
-                        children: [
-                          // Game section
-                          _SectionTitle(title: s.gameSection),
-                          const SizedBox(height: 10),
-                          _SettingsCard(
-                            children: [
-                              _SwitchRow(
-                                icon: Icons.volume_up_rounded,
-                                title: s.sounds,
-                                value: settings.soundsEnabled,
-                                onChanged: viewModel.setSoundsEnabled,
-                              ),
-                              _CardDivider(color: p.cardBorder),
-                              _SwitchRow(
-                                icon: Icons.vibration_rounded,
-                                title: s.haptics,
-                                value: settings.hapticsEnabled,
-                                onChanged: viewModel.setHapticsEnabled,
-                              ),
-                              _CardDivider(color: p.cardBorder),
-                              _SwitchRow(
-                                icon: Icons.bolt_rounded,
-                                title: s.autoSubmit,
-                                subtitle: s.autoSubmitDesc,
-                                value: settings.autoSubmit,
-                                onChanged: viewModel.setAutoSubmit,
-                              ),
-                              _CardDivider(color: p.cardBorder),
-                              _NavRow(
-                                icon: Icons.dialpad_rounded,
-                                title: s.keypad,
-                                trailingText:
-                                    settings.keypadLayout == KeypadLayout.phone
-                                    ? s.phoneKeypad
-                                    : s.calculatorKeypad,
-                                onTap: () => _pickKeypad(context),
-                              ),
-                              _CardDivider(color: p.cardBorder),
-                              _NavRow(
-                                icon: Icons.speed_rounded,
-                                title: s.strictnessTitle,
-                                trailingText: s.strictnessLabel(
-                                  settings.latencyStrictness,
-                                ),
-                                onTap: () => _pickStrictness(context),
-                              ),
-                              _CardDivider(color: p.cardBorder),
-                              _NavRow(
-                                icon: Icons.notifications_none_rounded,
-                                title: s.reminders,
-                                trailingText: reminderText,
-                                onTap: () => showModalBottomSheet<void>(
-                                  context: context,
-                                  isScrollControlled: true,
-                                  backgroundColor: Colors.transparent,
-                                  builder: (_) =>
-                                      ReminderSheet(viewModel: viewModel),
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          const SizedBox(height: 22),
-                          _SectionTitle(title: s.appearanceSection),
-                          const SizedBox(height: 10),
-                          _SettingsCard(
-                            children: [
-                              _NavRow(
-                                icon: Icons.contrast_rounded,
-                                title: s.theme,
-                                trailingWidget: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 9,
-                                        vertical: 3,
+                      Expanded(
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
+                          children: [
+                            // Appearance Studio First — showcases Apple Luxury Themes & Liquid Glass
+                            _SectionTitle(title: s.appearanceSection),
+                            const SizedBox(height: 10),
+                            _SettingsCard(
+                              children: [
+                                _NavRow(
+                                  icon: Icons.palette_rounded,
+                                  title: s.theme,
+                                  subtitle: s.currentThemeSummary(settings),
+                                  trailingWidget: Container(
+                                    width: 28,
+                                    height: 28,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [swatchTop, swatchBottom],
                                       ),
-                                      decoration: BoxDecoration(
-                                        color: p.accent,
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Text(
-                                        'PRO',
-                                        style: TextStyle(
-                                          color: p.onAccent,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w800,
-                                          letterSpacing: 0.5,
+                                      border: Border.all(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.6,
                                         ),
+                                        width: 1.5,
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      s.themeName(settings.themeId),
-                                      style: TextStyle(
-                                        color: p.accent,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ],
+                                  ),
+                                  onTap: () => showModalBottomSheet<void>(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    backgroundColor: Colors.transparent,
+                                    builder: (_) =>
+                                        ThemeStudioSheet(viewModel: viewModel),
+                                  ),
                                 ),
-                                onTap: () => _pickTheme(context),
-                              ),
-                              _CardDivider(color: p.cardBorder),
-                              _NavRow(
-                                icon: Icons.language_rounded,
-                                title: s.language,
-                                trailingText:
-                                    settings.locale == AppLocaleCode.ar
-                                    ? s.arabicLabel
-                                    : s.englishLabel,
-                                onTap: () => _pickLanguage(context),
-                              ),
-                            ],
-                          ),
+                                _CardDivider(color: p.cardBorder),
+                                _SwitchRow(
+                                  icon: Icons.blur_on_rounded,
+                                  title: s.liquidGlassLabel,
+                                  subtitle: s.liquidGlassDesc,
+                                  value: settings.liquidGlassEnabled,
+                                  onChanged: viewModel.setLiquidGlassEnabled,
+                                ),
+                                _CardDivider(color: p.cardBorder),
+                                _NavRow(
+                                  icon: Icons.language_rounded,
+                                  title: s.language,
+                                  trailingText:
+                                      settings.locale == AppLocaleCode.ar
+                                      ? s.arabicLabel
+                                      : s.englishLabel,
+                                  onTap: () => _pickLanguage(context),
+                                ),
+                              ],
+                            ),
 
-                          const SizedBox(height: 22),
-                          _SectionTitle(title: s.proAndDataSection),
-                          const SizedBox(height: 10),
-                          _SettingsCard(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 14,
+                            const SizedBox(height: 22),
+                            _SectionTitle(title: s.gameSection),
+                            const SizedBox(height: 10),
+                            _SettingsCard(
+                              children: [
+                                _SwitchRow(
+                                  icon: Icons.volume_up_rounded,
+                                  title: s.sounds,
+                                  value: settings.soundsEnabled,
+                                  onChanged: viewModel.setSoundsEnabled,
                                 ),
-                                child: Row(
-                                  children: [
-                                    const _IconBadge(
-                                      icon: Icons.workspace_premium_rounded,
-                                    ),
-                                    const SizedBox(width: 14),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            s.allProActive,
-                                            style: TextStyle(
-                                              fontSize: 15.5,
-                                              fontWeight: FontWeight.w700,
-                                              color: p.textPrimary,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 3),
-                                          Text(
-                                            s.allProActiveDesc,
-                                            style: TextStyle(
-                                              fontSize: 12.5,
-                                              color: p.textSecondary,
-                                              height: 1.35,
-                                            ),
-                                          ),
-                                        ],
+                                _CardDivider(color: p.cardBorder),
+                                _NavRow(
+                                  icon: Icons.graphic_eq_rounded,
+                                  title: s.previewSoundLabel,
+                                  onTap: viewModel.previewLiquidSound,
+                                ),
+                                _CardDivider(color: p.cardBorder),
+                                _SwitchRow(
+                                  icon: Icons.vibration_rounded,
+                                  title: s.haptics,
+                                  value: settings.hapticsEnabled,
+                                  onChanged: viewModel.setHapticsEnabled,
+                                ),
+                                _CardDivider(color: p.cardBorder),
+                                _SwitchRow(
+                                  icon: Icons.bolt_rounded,
+                                  title: s.autoSubmit,
+                                  subtitle: s.autoSubmitDesc,
+                                  value: settings.autoSubmit,
+                                  onChanged: viewModel.setAutoSubmit,
+                                ),
+                                _CardDivider(color: p.cardBorder),
+                                _NavRow(
+                                  icon: Icons.dialpad_rounded,
+                                  title: s.keypad,
+                                  trailingText:
+                                      settings.keypadLayout ==
+                                          KeypadLayout.phone
+                                      ? s.phoneKeypad
+                                      : s.calculatorKeypad,
+                                  onTap: () => _pickKeypad(context),
+                                ),
+                                _CardDivider(color: p.cardBorder),
+                                _NavRow(
+                                  icon: Icons.speed_rounded,
+                                  title: s.strictnessTitle,
+                                  trailingText: s.strictnessLabel(
+                                    settings.latencyStrictness,
+                                  ),
+                                  onTap: () => _pickStrictness(context),
+                                ),
+                                _CardDivider(color: p.cardBorder),
+                                _NavRow(
+                                  icon: Icons.notifications_active_outlined,
+                                  title: s.reminders,
+                                  trailingText: reminderText,
+                                  onTap: () => showModalBottomSheet<void>(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    backgroundColor: Colors.transparent,
+                                    builder: (_) =>
+                                        ReminderSheet(viewModel: viewModel),
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            const SizedBox(height: 22),
+                            _SectionTitle(title: s.dataAndProgressSection),
+                            const SizedBox(height: 10),
+                            _SettingsCard(
+                              children: [
+                                _NavRow(
+                                  icon: Icons.psychology_rounded,
+                                  title: s.smartAnalyticsTitle,
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => AdaptiveAnalyticsScreen(
+                                        homeViewModel: viewModel,
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              _CardDivider(color: p.cardBorder),
-                              _NavRow(
-                                icon: Icons.insights_rounded,
-                                title: s.overallStats,
-                                onTap: () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => OverallStatsScreen(
-                                      viewModel: viewModel,
                                     ),
                                   ),
                                 ),
-                              ),
-                              _CardDivider(color: p.cardBorder),
-                              _NavRow(
-                                icon: Icons.delete_outline_rounded,
-                                title: s.resetStats,
-                                iconColor: p.slowerRed,
-                                titleColor: p.slowerRed,
-                                onTap: () => _confirmReset(context),
-                              ),
-                            ],
-                          ),
-                        ],
+                                _CardDivider(color: p.cardBorder),
+                                _NavRow(
+                                  icon: Icons.insights_rounded,
+                                  title: s.overallStats,
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => OverallStatsScreen(
+                                        viewModel: viewModel,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                _CardDivider(color: p.cardBorder),
+                                _NavRow(
+                                  icon: Icons.delete_outline_rounded,
+                                  title: s.resetStats,
+                                  iconColor: p.slowerRed,
+                                  titleColor: p.slowerRed,
+                                  onTap: () => _confirmReset(context),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -264,7 +253,7 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       backgroundColor: p.cardBg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -288,7 +277,7 @@ class SettingsScreen extends StatelessWidget {
                 s.keypad,
                 style: TextStyle(
                   fontSize: 19,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                   color: p.textPrimary,
                 ),
               ),
@@ -340,7 +329,7 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       backgroundColor: p.cardBg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -364,7 +353,7 @@ class SettingsScreen extends StatelessWidget {
                 s.strictnessTitle,
                 style: TextStyle(
                   fontSize: 19,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                   color: p.textPrimary,
                 ),
               ),
@@ -414,7 +403,7 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       backgroundColor: p.cardBg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -438,7 +427,7 @@ class SettingsScreen extends StatelessWidget {
                 s.language,
                 style: TextStyle(
                   fontSize: 19,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                   color: p.textPrimary,
                 ),
               ),
@@ -471,125 +460,6 @@ class SettingsScreen extends StatelessWidget {
                       Navigator.of(ctx).pop();
                     },
                   ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _pickTheme(BuildContext context) async {
-    final p = context.palette;
-    final s = viewModel.strings;
-    final current = viewModel.appSettings.themeId;
-
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: p.cardBg,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: p.cardBorder,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Text(
-                    s.theme,
-                    style: TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w700,
-                      color: p.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: p.accent,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      s.proUnlockedBadge,
-                      style: TextStyle(
-                        color: p.onAccent,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              for (final themeId in AppThemeId.values)
-                Builder(
-                  builder: (_) {
-                    final preview = AppThemes.paletteFor(themeId);
-                    final selected = current == themeId;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: ListTile(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          side: BorderSide(
-                            color: selected ? p.accent : p.cardBorder,
-                            width: selected ? 1.8 : 1,
-                          ),
-                        ),
-                        tileColor: selected ? p.accentSoft : p.cardBg,
-                        leading: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10),
-                            gradient: LinearGradient(
-                              colors: [preview.heroBg, preview.accent],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            border: Border.all(
-                              color: preview.cardBorder,
-                              width: 1,
-                            ),
-                          ),
-                        ),
-                        title: Text(
-                          s.themeName(themeId),
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            color: p.textPrimary,
-                          ),
-                        ),
-                        trailing: selected
-                            ? Icon(Icons.check_circle_rounded, color: p.accent)
-                            : null,
-                        onTap: () {
-                          viewModel.setTheme(themeId);
-                          Navigator.of(ctx).pop();
-                        },
-                      ),
-                    );
-                  },
                 ),
             ],
           ),
@@ -637,13 +507,14 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       child: Text(
         title,
         style: TextStyle(
-          fontSize: 15.5,
+          fontSize: 13.5,
           fontWeight: FontWeight.w700,
-          color: p.textPrimary,
+          letterSpacing: 0.2,
+          color: p.textSecondary,
         ),
       ),
     );
@@ -656,26 +527,10 @@ class _SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    return Container(
-      decoration: BoxDecoration(
-        color: p.cardBg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: p.cardBorder, width: 1),
-        boxShadow: p.isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: const Color(0xFF0C4261).withValues(alpha: 0.04),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Column(children: children),
-      ),
+    return LiquidGlassSurface(
+      borderRadius: 22,
+      blurSigma: 20,
+      child: Column(children: children),
     );
   }
 }
@@ -693,7 +548,7 @@ class _IconBadge extends StatelessWidget {
       height: 38,
       decoration: BoxDecoration(
         color: p.accentSoft,
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Icon(icon, size: 20, color: color ?? p.accent),
     );
@@ -731,7 +586,7 @@ class _SwitchRow extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 15.5,
+                    fontSize: 15.2,
                     fontWeight: FontWeight.w600,
                     color: p.textPrimary,
                   ),
@@ -740,7 +595,7 @@ class _SwitchRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle!,
-                    style: TextStyle(fontSize: 12, color: p.textSecondary),
+                    style: TextStyle(fontSize: 11.8, color: p.textSecondary),
                   ),
                 ],
               ],
@@ -762,6 +617,7 @@ class _NavRow extends StatelessWidget {
   const _NavRow({
     required this.icon,
     required this.title,
+    this.subtitle,
     required this.onTap,
     this.trailingText,
     this.trailingWidget,
@@ -771,6 +627,7 @@ class _NavRow extends StatelessWidget {
 
   final IconData icon;
   final String title;
+  final String? subtitle;
   final VoidCallback onTap;
   final String? trailingText;
   final Widget? trailingWidget;
@@ -784,31 +641,49 @@ class _NavRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         child: Row(
           children: [
             _IconBadge(icon: icon, color: iconColor),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(
-                title,
-                style: TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w600,
-                  color: titleColor ?? p.textPrimary,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15.2,
+                      fontWeight: FontWeight.w600,
+                      color: titleColor ?? p.textPrimary,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: p.textSecondary),
+                    ),
+                  ],
+                ],
               ),
             ),
             if (trailingWidget != null) ...[
               trailingWidget!,
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
             ] else if (trailingText != null) ...[
-              Text(
-                trailingText!,
-                style: TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w600,
-                  color: p.accent,
+              Flexible(
+                child: Text(
+                  trailingText!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.8,
+                    fontWeight: FontWeight.w600,
+                    color: p.accent,
+                  ),
                 ),
               ),
               const SizedBox(width: 6),
