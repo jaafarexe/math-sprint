@@ -4,13 +4,13 @@
     <application
         android:label="Jaafarmath"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher_glass"
-        android:roundIcon="@mipmap/ic_launcher_glass_round">
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round">
         <activity
             android:name=".MainActivity"
             android:label="Jaafarmath"
-            android:icon="@mipmap/ic_launcher_glass"
-            android:roundIcon="@mipmap/ic_launcher_glass_round"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
@@ -25,15 +25,16 @@
         </activity>
 
         <!-- Fresh launcher ComponentName forces Samsung One UI & Android launchers
-             to bypass stale MainActivity icon caches without changing applicationId. -->
+             to bypass stale .MainActivity / .JaafarmathGlassLauncher icon caches
+             without changing applicationId or losing saved app data. -->
         <activity-alias
-            android:name=".JaafarmathGlassLauncher"
+            android:name=".JaafarmathLauncher"
             android:targetActivity=".MainActivity"
             android:enabled="true"
             android:exported="true"
             android:label="Jaafarmath"
-            android:icon="@mipmap/ic_launcher_glass"
-            android:roundIcon="@mipmap/ic_launcher_glass_round">
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
