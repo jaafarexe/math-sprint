@@ -4,10 +4,13 @@
     <application
         android:label="Jaafarmath"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round">
+        android:icon="@mipmap/ic_launcher_glass"
+        android:roundIcon="@mipmap/ic_launcher_glass_round">
         <activity
             android:name=".MainActivity"
+            android:label="Jaafarmath"
+            android:icon="@mipmap/ic_launcher_glass"
+            android:roundIcon="@mipmap/ic_launcher_glass_round"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""

@@ -1,4 +1,4 @@
-# Jaafarmath — v3.0.2
+# Jaafarmath — v3.0.3
 
 <p align="center">
   <img src="assets/branding/jaafarmath_icon.png" width="128" alt="Jaafarmath Icon" />
@@ -6,12 +6,12 @@
 
 تطبيق أندرويد مجاني للتدريب السريع على الحساب الذهني بدون إعلانات أو اشتراكات، بتصميم فاخر مستوحى من **Apple Design** و**Liquid Glass**، مع أيقونة زجاجية داكنة متكيفة (`Adaptive Icon`)، استوديو ثيمات قابل للتخصيص الكامل، أصوات زجاج سائل نقية، وخطة احتراف منظمة لـ **30 يوماً** مع محرك `Latency-Based SRS` وتقييم `Elo` ديناميكي.
 
-> **تحديث سلس بدون فقدان البيانات**: يحتفظ التطبيق بنفس معرّف الحزمة (`com.mathsprint.math_sprint`)، لذا تثبيت نسخة **v3.0.2** فوق الإصدار السابق يحفظ كامل تقدمك في خطة الـ 30 يوماً وتقييم `Elo` وسجلاتك.
+> **تحديث سلس بدون فقدان البيانات**: يحتفظ التطبيق بنفس معرّف الحزمة (`com.mathsprint.math_sprint`)، لذا تثبيت نسخة **v3.0.3** فوق الإصدار السابق يحفظ كامل تقدمك في خطة الـ 30 يوماً وتقييم `Elo` وسجلاتك.
 
-## تحميل التطبيق مباشرة على الهاتف (APK — v3.0.2)
-- **[Jaafarmath-v3.0.2-mobile-arm64-v8a.apk](https://github.com/jaafarexe/math-sprint/raw/main/releases/Jaafarmath-mobile-arm64-v8a.apk)** (النسخة الموصى بها لمعظم هواتف أندرويد الحديثة 64-bit)
-- **[Jaafarmath-v3.0.2-mobile-armeabi-v7a.apk](https://github.com/jaafarexe/math-sprint/raw/main/releases/Jaafarmath-mobile-armeabi-v7a.apk)** (للهواتف الأقدم 32-bit)
-- **[Jaafarmath-v3.0.2-universal.apk](https://github.com/jaafarexe/math-sprint/raw/main/releases/Jaafarmath-universal.apk)** (النسخة الشاملة لجميع المعالجات)
+## تحميل التطبيق مباشرة على الهاتف (APK — v3.0.3)
+- **[Jaafarmath-v3.0.3-mobile-arm64-v8a.apk](https://github.com/jaafarexe/math-sprint/raw/main/releases/Jaafarmath-mobile-arm64-v8a.apk)** (النسخة الموصى بها لمعظم هواتف أندرويد الحديثة 64-bit)
+- **[Jaafarmath-v3.0.3-mobile-armeabi-v7a.apk](https://github.com/jaafarexe/math-sprint/raw/main/releases/Jaafarmath-mobile-armeabi-v7a.apk)** (للهواتف الأقدم 32-bit)
+- **[Jaafarmath-v3.0.3-universal.apk](https://github.com/jaafarexe/math-sprint/raw/main/releases/Jaafarmath-universal.apk)** (النسخة الشاملة لجميع المعالجات)
 
 ## جديد الإصدار v3.0.0 (Liquid Glass & Apple Design)
 - **تغيير الاسم إلى `Jaafarmath`** مع أيقونة جديدة بتصميم تيتانيوم زجاجي داكن وإزالة جميع شارات وكلمات `PRO` والاشتراكات من كامل التطبيق.
