@@ -22,24 +22,11 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
-        </activity>
-
-        <!-- Fresh launcher ComponentName forces Samsung One UI & Android launchers
-             to bypass stale .MainActivity / .JaafarmathGlassLauncher icon caches
-             without changing applicationId or losing saved app data. -->
-        <activity-alias
-            android:name=".JaafarmathLauncher"
-            android:targetActivity=".MainActivity"
-            android:enabled="true"
-            android:exported="true"
-            android:label="Jaafarmath"
-            android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/ic_launcher_round">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-        </activity-alias>
+        </activity>
 
         <receiver
             android:name=".ReminderReceiver"
